@@ -1,38 +1,333 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  users,
+  classes,
+  subjects,
+  mediums,
+  chapters,
+  questionPapers,
+  downloads,
+  type User,
+  type UpsertUser,
+  type Class,
+  type InsertClass,
+  type Subject,
+  type InsertSubject,
+  type Medium,
+  type InsertMedium,
+  type Chapter,
+  type InsertChapter,
+  type QuestionPaper,
+  type InsertQuestionPaper,
+  type Download,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, or, like, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  updateUserRole(id: string, role: string): Promise<User>;
+  updateUserStatus(id: string, isActive: boolean): Promise<User>;
+
+  // Class operations
+  getAllClasses(): Promise<Class[]>;
+  createClass(data: InsertClass): Promise<Class>;
+  updateClass(id: string, data: Partial<InsertClass>): Promise<Class>;
+  deleteClass(id: string): Promise<void>;
+
+  // Subject operations
+  getAllSubjects(): Promise<Subject[]>;
+  createSubject(data: InsertSubject): Promise<Subject>;
+  updateSubject(id: string, data: Partial<InsertSubject>): Promise<Subject>;
+  deleteSubject(id: string): Promise<void>;
+
+  // Medium operations
+  getAllMediums(): Promise<Medium[]>;
+  createMedium(data: InsertMedium): Promise<Medium>;
+  updateMedium(id: string, data: Partial<InsertMedium>): Promise<Medium>;
+  deleteMedium(id: string): Promise<void>;
+
+  // Chapter operations
+  getAllChapters(): Promise<Chapter[]>;
+  createChapter(data: InsertChapter): Promise<Chapter>;
+  updateChapter(id: string, data: Partial<InsertChapter>): Promise<Chapter>;
+  deleteChapter(id: string): Promise<void>;
+
+  // Question paper operations
+  getAllQuestionPapers(filters?: {
+    search?: string;
+    classId?: string;
+    subjectId?: string;
+    mediumId?: string;
+  }): Promise<QuestionPaper[]>;
+  getQuestionPaperById(id: string): Promise<QuestionPaper | undefined>;
+  createQuestionPaper(data: InsertQuestionPaper): Promise<QuestionPaper>;
+  deleteQuestionPaper(id: string): Promise<void>;
+  incrementDownloadCount(id: string): Promise<void>;
+
+  // Download operations
+  recordDownload(questionPaperId: string, userId: string): Promise<Download>;
+
+  // Stats operations
+  getStats(): Promise<{
+    totalQuestions: number;
+    totalDownloads: number;
+    totalUsers: number;
+    totalCategories: number;
+  }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async updateUserRole(id: string, role: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ role, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserStatus(id: string, isActive: boolean): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ isActive, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  // Class operations
+  async getAllClasses(): Promise<Class[]> {
+    return await db.select().from(classes).orderBy(classes.displayOrder, classes.name);
+  }
+
+  async createClass(data: InsertClass): Promise<Class> {
+    const [cls] = await db.insert(classes).values(data).returning();
+    return cls;
+  }
+
+  async updateClass(id: string, data: Partial<InsertClass>): Promise<Class> {
+    const [cls] = await db
+      .update(classes)
+      .set(data)
+      .where(eq(classes.id, id))
+      .returning();
+    return cls;
+  }
+
+  async deleteClass(id: string): Promise<void> {
+    await db.delete(classes).where(eq(classes.id, id));
+  }
+
+  // Subject operations
+  async getAllSubjects(): Promise<Subject[]> {
+    return await db.select().from(subjects).orderBy(subjects.displayOrder, subjects.name);
+  }
+
+  async createSubject(data: InsertSubject): Promise<Subject> {
+    const [subject] = await db.insert(subjects).values(data).returning();
+    return subject;
+  }
+
+  async updateSubject(id: string, data: Partial<InsertSubject>): Promise<Subject> {
+    const [subject] = await db
+      .update(subjects)
+      .set(data)
+      .where(eq(subjects.id, id))
+      .returning();
+    return subject;
+  }
+
+  async deleteSubject(id: string): Promise<void> {
+    await db.delete(subjects).where(eq(subjects.id, id));
+  }
+
+  // Medium operations
+  async getAllMediums(): Promise<Medium[]> {
+    return await db.select().from(mediums).orderBy(mediums.displayOrder, mediums.name);
+  }
+
+  async createMedium(data: InsertMedium): Promise<Medium> {
+    const [medium] = await db.insert(mediums).values(data).returning();
+    return medium;
+  }
+
+  async updateMedium(id: string, data: Partial<InsertMedium>): Promise<Medium> {
+    const [medium] = await db
+      .update(mediums)
+      .set(data)
+      .where(eq(mediums.id, id))
+      .returning();
+    return medium;
+  }
+
+  async deleteMedium(id: string): Promise<void> {
+    await db.delete(mediums).where(eq(mediums.id, id));
+  }
+
+  // Chapter operations
+  async getAllChapters(): Promise<Chapter[]> {
+    return await db.select().from(chapters).orderBy(chapters.displayOrder, chapters.name);
+  }
+
+  async createChapter(data: InsertChapter): Promise<Chapter> {
+    const [chapter] = await db.insert(chapters).values(data).returning();
+    return chapter;
+  }
+
+  async updateChapter(id: string, data: Partial<InsertChapter>): Promise<Chapter> {
+    const [chapter] = await db
+      .update(chapters)
+      .set(data)
+      .where(eq(chapters.id, id))
+      .returning();
+    return chapter;
+  }
+
+  async deleteChapter(id: string): Promise<void> {
+    await db.delete(chapters).where(eq(chapters.id, id));
+  }
+
+  // Question paper operations
+  async getAllQuestionPapers(filters?: {
+    search?: string;
+    classId?: string;
+    subjectId?: string;
+    mediumId?: string;
+  }): Promise<QuestionPaper[]> {
+    let query = db
+      .select()
+      .from(questionPapers)
+      .orderBy(desc(questionPapers.createdAt))
+      .$dynamic();
+
+    const conditions = [];
+
+    if (filters?.search) {
+      conditions.push(
+        or(
+          like(questionPapers.title, `%${filters.search}%`),
+          like(questionPapers.description, `%${filters.search}%`)
+        )
+      );
+    }
+
+    if (filters?.classId && filters.classId !== "all") {
+      conditions.push(eq(questionPapers.classId, filters.classId));
+    }
+
+    if (filters?.subjectId && filters.subjectId !== "all") {
+      conditions.push(eq(questionPapers.subjectId, filters.subjectId));
+    }
+
+    if (filters?.mediumId && filters.mediumId !== "all") {
+      conditions.push(eq(questionPapers.mediumId, filters.mediumId));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(conditions.length === 1 ? conditions[0] : sql`${sql.join(conditions, sql` AND `)}`);
+    }
+
+    return await query;
+  }
+
+  async getQuestionPaperById(id: string): Promise<QuestionPaper | undefined> {
+    const [paper] = await db.select().from(questionPapers).where(eq(questionPapers.id, id));
+    return paper;
+  }
+
+  async createQuestionPaper(data: InsertQuestionPaper): Promise<QuestionPaper> {
+    const [paper] = await db.insert(questionPapers).values(data).returning();
+    return paper;
+  }
+
+  async deleteQuestionPaper(id: string): Promise<void> {
+    await db.delete(questionPapers).where(eq(questionPapers.id, id));
+  }
+
+  async incrementDownloadCount(id: string): Promise<void> {
+    await db
+      .update(questionPapers)
+      .set({ downloadCount: sql`${questionPapers.downloadCount} + 1` })
+      .where(eq(questionPapers.id, id));
+  }
+
+  // Download operations
+  async recordDownload(questionPaperId: string, userId: string): Promise<Download> {
+    const [download] = await db
+      .insert(downloads)
+      .values({ questionPaperId, userId })
+      .returning();
+    return download;
+  }
+
+  // Stats operations
+  async getStats(): Promise<{
+    totalQuestions: number;
+    totalDownloads: number;
+    totalUsers: number;
+    totalCategories: number;
+  }> {
+    const [questionCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(questionPapers);
+
+    const [downloadCount] = await db
+      .select({ count: sql<number>`sum(${questionPapers.downloadCount})::int` })
+      .from(questionPapers);
+
+    const [userCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(users);
+
+    const [classCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(classes);
+
+    const [subjectCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(subjects);
+
+    const [mediumCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(mediums);
+
+    const totalCategories = (classCount?.count || 0) + (subjectCount?.count || 0) + (mediumCount?.count || 0);
+
+    return {
+      totalQuestions: questionCount?.count || 0,
+      totalDownloads: downloadCount?.count || 0,
+      totalUsers: userCount?.count || 0,
+      totalCategories,
+    };
+  }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

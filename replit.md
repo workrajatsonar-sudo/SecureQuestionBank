@@ -1,0 +1,143 @@
+# Question Bank Web Application
+
+## Overview
+
+A comprehensive web application for managing, organizing, and accessing question papers across multiple educational categories. Built as a productivity-focused tool similar to Notion or Linear, this application serves educational institutions and learners by providing efficient organization of question papers categorized by class, subject, medium, and chapter.
+
+The application features role-based access control (admin/user), file upload capabilities for PDF question papers, advanced search and filtering, and a modern, responsive interface built with React and shadcn/ui components.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React 18+ with TypeScript
+- Single Page Application (SPA) using Wouter for client-side routing
+- Component library: shadcn/ui (Radix UI primitives with Tailwind CSS)
+- State management: TanStack Query (React Query) for server state
+- Form handling: React Hook Form with Zod validation
+- Styling: Tailwind CSS with custom design system based on "New York" style
+
+**Design Philosophy**: Productivity-focused design system prioritizing clarity, scannability, and efficiency over decoration. The interface is information-dense but organized in digestible chunks with consistent patterns to reduce cognitive load.
+
+**Key Design Decisions**:
+- Inter font family for optimal readability at small sizes
+- Tailwind spacing units (2, 4, 6, 8, 12, 16) for consistent layouts
+- Grid-based layouts for responsive question cards and dashboard stats
+- Typography scale from text-xs to text-3xl for clear hierarchy
+
+### Backend Architecture
+
+**Framework**: Express.js (Node.js) with TypeScript
+- RESTful API design
+- ESM module system throughout
+- Session-based authentication using connect-pg-simple
+- File upload handling via Multer (PDF files up to 50MB)
+- Environment-based configuration (development/production modes)
+
+**Build System**: 
+- Vite for frontend bundling and development server
+- esbuild for backend compilation
+- HMR (Hot Module Replacement) in development via Vite middleware
+
+**Key Architectural Decisions**:
+- Monorepo structure with shared schema between client and server
+- Custom Vite setup with Express middleware mode for seamless dev experience
+- Path aliases (@/, @shared/, @assets/) for clean imports
+- Separate storage layer (server/storage.ts) abstracting database operations
+
+### Database Schema
+
+**ORM**: Drizzle ORM with PostgreSQL dialect (via Neon serverless driver)
+
+**Core Tables**:
+1. **users** - User profiles with role-based access (admin/user), OAuth integration
+2. **classes** - Educational classes (e.g., "Class 10", "Class 12")
+3. **subjects** - Academic subjects (e.g., "Mathematics", "Physics")
+4. **mediums** - Language mediums (e.g., "English", "Hindi")
+5. **chapters** - Chapter subdivisions within subjects
+6. **questionPapers** - PDF question papers with metadata and category references
+7. **downloads** - Download tracking for analytics
+8. **sessions** - Session storage for authentication
+
+**Design Patterns**:
+- UUID primary keys for all entities
+- Soft relationships via foreign keys (classId, subjectId, mediumId, chapterId)
+- Timestamps (createdAt, updatedAt) for audit trails
+- Display ordering support (displayOrder field) for manual sorting
+- Zod schemas generated from Drizzle schemas for validation consistency
+
+### Authentication & Authorization
+
+**Provider**: Replit Auth (OpenID Connect)
+- OAuth 2.0 / OIDC flow via Passport.js strategy
+- Session-based authentication stored in PostgreSQL
+- JWT access tokens with refresh token rotation
+- Role-based authorization (admin vs. user roles)
+
+**Middleware Stack**:
+- `isAuthenticated` - Verifies user session
+- `isAdmin` - Restricts routes to admin-only access
+- Automatic session refresh on token expiration
+
+**Security Decisions**:
+- HTTP-only cookies in production
+- 7-day session TTL
+- CSRF protection via same-site cookies
+- Session store in database (not in-memory) for horizontal scaling
+
+### File Storage
+
+**Upload Strategy**: 
+- Local filesystem storage in `/uploads` directory
+- Unique filenames via timestamp + random suffix
+- PDF validation at middleware level (MIME type checking)
+- 50MB file size limit to prevent abuse
+
+**Storage Service Pattern**:
+- Abstracted through storage interface (IStorage)
+- File metadata stored in database (questionPapers table)
+- File path stored as relative reference for portability
+
+**Considerations**: Current implementation uses local disk. For production scale, this should be migrated to object storage (S3-compatible) with minimal code changes due to abstraction layer.
+
+## External Dependencies
+
+### Third-Party UI Libraries
+- **Radix UI**: Accessible component primitives (dialogs, dropdowns, tooltips, etc.)
+- **shadcn/ui**: Pre-styled Radix components following design system
+- **Lucide React**: Icon library for consistent iconography
+- **class-variance-authority**: Type-safe component variants
+- **cmdk**: Command palette component
+
+### Data & State Management
+- **TanStack Query v5**: Server state management, caching, and synchronization
+- **React Hook Form**: Form state and validation
+- **Zod**: Schema validation (shared between client and server)
+- **date-fns**: Date formatting and manipulation
+
+### Backend Infrastructure
+- **@neondatabase/serverless**: PostgreSQL connection via Neon's serverless driver with WebSocket support
+- **Drizzle ORM**: Type-safe database queries and migrations
+- **Passport.js**: Authentication middleware
+- **openid-client**: OIDC client for Replit Auth
+- **Multer**: Multipart form data handling for file uploads
+- **connect-pg-simple**: PostgreSQL session store
+
+### Development Tools
+- **Vite**: Build tool and dev server
+- **TypeScript**: Type safety across the stack
+- **Tailwind CSS**: Utility-first styling
+- **PostCSS**: CSS processing with autoprefixer
+- **@replit plugins**: Dev tooling for Replit environment (cartographer, dev banner, error overlay)
+
+### Database & Storage
+- **PostgreSQL**: Primary database (via Neon serverless)
+- **WebSocket**: Required for Neon serverless connections (ws package)
+
+### Routing & Navigation
+- **Wouter**: Lightweight client-side router (React)
+- **Express**: Server-side routing and middleware
