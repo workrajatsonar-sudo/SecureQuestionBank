@@ -109,12 +109,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Question paper routes
   app.get("/api/questions", isAuthenticated, async (req, res) => {
     try {
-      const { search, classId, subjectId, mediumId } = req.query;
+      const { search, classId, subjectId, mediumId, chapterId, year, type, sortBy } = req.query;
       const papers = await storage.getAllQuestionPapers({
         search: search as string,
         classId: classId as string,
         subjectId: subjectId as string,
         mediumId: mediumId as string,
+        chapterId: chapterId as string,
+        year: year ? parseInt(year as string) : undefined,
+        type: type as string,
+        sortBy: (sortBy as any) || "newest",
       });
 
       // Fetch related data for each paper

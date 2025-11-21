@@ -61,6 +61,10 @@ export interface IStorage {
     classId?: string;
     subjectId?: string;
     mediumId?: string;
+    chapterId?: string;
+    year?: number;
+    type?: string;
+    sortBy?: "newest" | "oldest" | "downloads" | "title";
   }): Promise<QuestionPaper[]>;
   getQuestionPaperById(id: string): Promise<QuestionPaper | undefined>;
   createQuestionPaper(data: InsertQuestionPaper): Promise<QuestionPaper>;
@@ -233,11 +237,14 @@ export class DatabaseStorage implements IStorage {
     classId?: string;
     subjectId?: string;
     mediumId?: string;
+    chapterId?: string;
+    year?: number;
+    type?: string;
+    sortBy?: "newest" | "oldest" | "downloads" | "title";
   }): Promise<QuestionPaper[]> {
     let query = db
       .select()
       .from(questionPapers)
-      .orderBy(desc(questionPapers.createdAt))
       .$dynamic();
 
     const conditions = [];
@@ -246,7 +253,8 @@ export class DatabaseStorage implements IStorage {
       conditions.push(
         or(
           like(questionPapers.title, `%${filters.search}%`),
-          like(questionPapers.description, `%${filters.search}%`)
+          like(questionPapers.description, `%${filters.search}%`),
+          like(questionPapers.fileName, `%${filters.search}%`)
         )
       );
     }
@@ -263,8 +271,31 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(questionPapers.mediumId, filters.mediumId));
     }
 
+    if (filters?.chapterId && filters.chapterId !== "all") {
+      conditions.push(eq(questionPapers.chapterId, filters.chapterId));
+    }
+
+    if (filters?.year) {
+      conditions.push(eq(questionPapers.year, filters.year));
+    }
+
+    if (filters?.type && filters.type !== "all") {
+      conditions.push(eq(questionPapers.type, filters.type));
+    }
+
     if (conditions.length > 0) {
       query = query.where(conditions.length === 1 ? conditions[0] : sql`${sql.join(conditions, sql` AND `)}`);
+    }
+
+    // Apply sorting
+    if (filters?.sortBy === "oldest") {
+      query = query.orderBy(questionPapers.createdAt);
+    } else if (filters?.sortBy === "downloads") {
+      query = query.orderBy(desc(questionPapers.downloadCount));
+    } else if (filters?.sortBy === "title") {
+      query = query.orderBy(questionPapers.title);
+    } else {
+      query = query.orderBy(desc(questionPapers.createdAt));
     }
 
     return await query;

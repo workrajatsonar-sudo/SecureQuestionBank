@@ -42,6 +42,10 @@ export default function Questions() {
   const [selectedClass, setSelectedClass] = useState<string>("all");
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
   const [selectedMedium, setSelectedMedium] = useState<string>("all");
+  const [selectedChapter, setSelectedChapter] = useState<string>("all");
+  const [selectedYear, setSelectedYear] = useState<string>("all");
+  const [selectedType, setSelectedType] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("newest");
   const [previewPaper, setPreviewPaper] = useState<QuestionPaperWithDetails | null>(null);
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export default function Questions() {
   }, [isAuthenticated, authLoading, toast]);
 
   const { data: papers, isLoading: papersLoading } = useQuery<QuestionPaperWithDetails[]>({
-    queryKey: ["/api/questions", { search: searchQuery, classId: selectedClass, subjectId: selectedSubject, mediumId: selectedMedium }],
+    queryKey: ["/api/questions", { search: searchQuery, classId: selectedClass, subjectId: selectedSubject, mediumId: selectedMedium, chapterId: selectedChapter, year: selectedYear, type: selectedType, sortBy }],
     enabled: isAuthenticated,
   });
 
@@ -74,6 +78,11 @@ export default function Questions() {
 
   const { data: mediums } = useQuery<Medium[]>({
     queryKey: ["/api/categories/mediums"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: chapters } = useQuery<Chapter[]>({
+    queryKey: ["/api/categories/chapters"],
     enabled: isAuthenticated,
   });
 
@@ -161,18 +170,20 @@ export default function Questions() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <div className="relative flex-1">
+      <div className="space-y-4">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search question papers..."
+            placeholder="Search by title, description, or filename..."
             className="pl-9"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             data-testid="input-search"
           />
         </div>
-        <Select value={selectedClass} onValueChange={setSelectedClass}>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
+          <Select value={selectedClass} onValueChange={setSelectedClass}>
           <SelectTrigger className="w-full md:w-48" data-testid="select-class">
             <SelectValue placeholder="Class" />
           </SelectTrigger>
