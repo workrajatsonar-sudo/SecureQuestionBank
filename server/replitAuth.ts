@@ -6,6 +6,7 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
+import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 
 const getOidcConfig = memoize(
@@ -141,13 +142,12 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   if (authHeader && authHeader.startsWith("Bearer ")) {
     const token = authHeader.substring(7);
     try {
-      const jwt = require("jsonwebtoken");
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
       if (decoded.type === "admin") {
         return next();
       }
     } catch (error) {
-      return res.status(401).json({ message: "Unauthorized" });
+      // Fall through to Replit Auth check
     }
   }
 
