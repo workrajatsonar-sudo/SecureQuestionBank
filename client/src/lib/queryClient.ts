@@ -15,18 +15,18 @@ export async function apiRequest(
   const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
   
   // Add admin token if available
-  const adminToken = typeof window !== 'undefined' ? localStorage.getItem("adminToken") : null;
-  const isAdmin = !!adminToken;
-  
-  if (adminToken) {
-    headers["Authorization"] = `Bearer ${adminToken}`;
+  if (typeof window !== 'undefined') {
+    const adminToken = localStorage.getItem("adminToken");
+    if (adminToken) {
+      headers["Authorization"] = `Bearer ${adminToken}`;
+    }
   }
   
   const res = await fetch(url, {
     method,
-    headers: Object.keys(headers).length > 0 ? headers : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
-    credentials: isAdmin ? "omit" : "include",
+    credentials: "include",
   });
 
   await throwIfResNotOk(res);
@@ -42,16 +42,16 @@ export const getQueryFn: <T>(options: {
     const headers: Record<string, string> = {};
     
     // Add admin token if available
-    const adminToken = typeof window !== 'undefined' ? localStorage.getItem("adminToken") : null;
-    const isAdmin = !!adminToken;
-    
-    if (adminToken) {
-      headers["Authorization"] = `Bearer ${adminToken}`;
+    if (typeof window !== 'undefined') {
+      const adminToken = localStorage.getItem("adminToken");
+      if (adminToken) {
+        headers["Authorization"] = `Bearer ${adminToken}`;
+      }
     }
     
     const res = await fetch(queryKey.join("/") as string, {
-      credentials: isAdmin ? "omit" : "include",
-      headers: Object.keys(headers).length > 0 ? headers : {},
+      credentials: "include",
+      headers,
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

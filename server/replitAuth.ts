@@ -134,35 +134,44 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
   const authHeader = req.headers.authorization;
   const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
-  // Check for admin JWT token in Authorization header
+  // PRIORITY 1: Check for admin JWT token in Authorization header
   if (authHeader && authHeader.startsWith("Bearer ")) {
     const token = authHeader.substring(7);
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       if (decoded.type === "admin") {
+        console.log("[AUTH] Admin token verified");
         return next();
       }
     } catch (error) {
-      // Fall through to Replit Auth check
+      console.log("[AUTH] Admin token verification failed:", (error as Error).message);
     }
   }
 
-  // Check for Replit Auth session
-  if (!req.isAuthenticated() || !user?.expires_at) {
+  // PRIORITY 2: Check for Replit Auth session
+  const user = req.user as any;
+  if (!req.isAuthenticated()) {
+    console.log("[AUTH] Not authenticated via session");
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  if (!user?.expires_at) {
+    console.log("[AUTH] No expiration time on session");
     return res.status(401).json({ message: "Unauthorized" });
   }
 
   const now = Math.floor(Date.now() / 1000);
   if (now <= user.expires_at) {
+    console.log("[AUTH] Session valid");
     return next();
   }
 
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
+    console.log("[AUTH] No refresh token");
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
@@ -171,23 +180,46 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    console.log("[AUTH] Session refreshed");
     return next();
   } catch (error) {
+    console.log("[AUTH] Session refresh failed");
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
 };
 
 export const isAdmin: RequestHandler = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+
+  // Check for admin JWT token first (takes priority)
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.substring(7);
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      if (decoded.type === "admin") {
+        console.log("[ADMIN] Admin token verified");
+        return next();
+      }
+    } catch (error) {
+      console.log("[ADMIN] Admin token verification failed:", (error as Error).message);
+    }
+  }
+
+  // Check for Replit Auth admin user
   const userId = (req.user as any)?.claims?.sub;
   if (!userId) {
-    return res.status(401).json({ message: "Unauthorized" });
+    console.log("[ADMIN] No user ID found");
+    return res.status(403).json({ message: "Forbidden: Admin access required" });
   }
 
   const user = await storage.getUser(userId);
   if (!user || user.role !== "admin") {
+    console.log("[ADMIN] User is not admin");
     return res.status(403).json({ message: "Forbidden: Admin access required" });
   }
 
+  console.log("[ADMIN] Replit Auth admin verified");
   next();
 };
