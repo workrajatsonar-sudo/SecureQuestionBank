@@ -20,11 +20,13 @@ function Router() {
   const { isAuthenticated, isLoading } = useAuth();
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(!!localStorage.getItem("adminToken"));
 
+  const isLoggedIn = isAuthenticated || isAdminLoggedIn;
+
   return (
     <Switch>
-      {(isLoading || !isAuthenticated) && !isAdminLoggedIn ? (
+      {!isLoading && !isLoggedIn ? (
         <Route path="/" component={Landing} />
-      ) : (
+      ) : !isLoading && isLoggedIn ? (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/questions" component={Questions} />
@@ -33,6 +35,13 @@ function Router() {
           <Route path="/users" component={Users} />
           <Route path="/settings" component={Settings} />
         </>
+      ) : (
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+        </div>
       )}
       <Route component={NotFound} />
     </Switch>
@@ -40,7 +49,7 @@ function Router() {
 }
 
 function AppLayout() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(!!localStorage.getItem("adminToken"));
 
   useEffect(() => {
@@ -56,7 +65,9 @@ function AppLayout() {
     "--sidebar-width-icon": "3rem",
   };
 
-  if (!isLoading && (isAuthenticated || isAdminLoggedIn)) {
+  const isLoggedIn = isAuthenticated || isAdminLoggedIn;
+
+  if (isLoggedIn) {
     return (
       <SidebarProvider style={style as React.CSSProperties}>
         <div className="flex h-screen w-full">
