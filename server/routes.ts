@@ -8,10 +8,10 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import { insertClassSchema, insertSubjectSchema, insertMediumSchema, insertChapterSchema, insertQuestionPaperSchema } from "@shared/schema";
 
-// Admin credentials - demo credentials
+// Admin credentials
 const ADMIN_CREDENTIALS = {
-  username: "admin",
-  password: "admin123"
+  username: "Rajat",
+  password: "sciencestudent185221Qp"
 };
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
