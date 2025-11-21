@@ -69,6 +69,18 @@ export interface IStorage {
 
   // Download operations
   recordDownload(questionPaperId: string, userId: string): Promise<Download>;
+  getDownloads(options?: { userId?: string; limit?: number }): Promise<Download[]>;
+  getDownloadStats(): Promise<{
+    totalDownloads: number;
+    downloadsToday: number;
+    topDownloadedPapers: Array<{ id: string; title: string; count: number }>;
+  }>;
+
+  // Favorites operations
+  addFavorite(questionPaperId: string, userId: string): Promise<Favorite>;
+  removeFavorite(questionPaperId: string, userId: string): Promise<void>;
+  getFavorites(userId: string): Promise<QuestionPaper[]>;
+  isFavorited(questionPaperId: string, userId: string): Promise<boolean>;
 
   // Stats operations
   getStats(): Promise<{

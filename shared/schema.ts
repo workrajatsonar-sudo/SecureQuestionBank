@@ -146,6 +146,16 @@ export const downloads = pgTable("downloads", {
 
 export type Download = typeof downloads.$inferSelect;
 
+// Favorites/Bookmarks table
+export const favorites = pgTable("favorites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  questionPaperId: varchar("question_paper_id").notNull().references(() => questionPapers.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  addedAt: timestamp("added_at").defaultNow(),
+});
+
+export type Favorite = typeof favorites.$inferSelect;
+
 // Relations
 export const chaptersRelations = relations(chapters, ({ one }) => ({
   subject: one(subjects, {
@@ -184,6 +194,17 @@ export const downloadsRelations = relations(downloads, ({ one }) => ({
   }),
   user: one(users, {
     fields: [downloads.userId],
+    references: [users.id],
+  }),
+}));
+
+export const favoritesRelations = relations(favorites, ({ one }) => ({
+  questionPaper: one(questionPapers, {
+    fields: [favorites.questionPaperId],
+    references: [questionPapers.id],
+  }),
+  user: one(users, {
+    fields: [favorites.userId],
     references: [users.id],
   }),
 }));
