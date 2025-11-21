@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookOpen, Download, Users, FolderOpen } from "lucide-react";
+import { BookOpen, Download, Users, FolderOpen, FileText } from "lucide-react";
 
 interface Stats {
   totalQuestions: number;
@@ -18,13 +19,16 @@ interface RecentActivity {
   id: string;
   type: string;
   title: string;
-  user: string;
+  fileName: string;
+  message: string;
   timestamp: string;
+  paperId?: string;
 }
 
 export default function Dashboard() {
   const { toast } = useToast();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -47,6 +51,45 @@ export default function Dashboard() {
   const { data: recentActivity, isLoading: activityLoading } = useQuery<RecentActivity[]>({
     queryKey: ["/api/activity/recent"],
     enabled: isAuthenticated,
+  });
+
+  const downloadMutation = useMutation({
+    mutationFn: async (paperId: string) => {
+      setDownloadingId(paperId);
+      const response = await fetch(`/api/questions/${paperId}/download`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Download failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const fileName = recentActivity?.find(a => a.paperId === paperId)?.fileName || "question-paper.pdf";
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      setDownloadingId(null);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Download started",
+        description: "Your file is being downloaded",
+      });
+    },
+    onError: (error) => {
+      setDownloadingId(null);
+      toast({
+        title: "Download failed",
+        description: "Could not download the file. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   if (authLoading) {
@@ -171,16 +214,28 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : recentActivity && recentActivity.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {recentActivity.map((activity) => (
-                  <div key={activity.id} className="flex items-start gap-3 pb-4 border-b last:border-0 last:pb-0">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {activity.type} by {activity.user}
-                      </p>
+                  <div key={activity.id} className="flex items-center gap-3 p-3 rounded-md bg-muted/50 hover-elevate" data-testid={`activity-${activity.id}`}>
+                    <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <FileText className="w-5 h-5 text-primary" />
                     </div>
-                    <p className="text-xs text-muted-foreground whitespace-nowrap">{activity.timestamp}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate" title={activity.title}>{activity.title}</p>
+                      <p className="text-xs text-muted-foreground">{activity.message}</p>
+                    </div>
+                    {activity.paperId && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => downloadMutation.mutate(activity.paperId!)}
+                        disabled={downloadMutation.isPending || downloadingId === activity.paperId}
+                        data-testid={`button-download-activity-${activity.paperId}`}
+                        className="flex-shrink-0"
+                      >
+                        <Download className="w-4 h-4" />
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>

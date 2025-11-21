@@ -376,34 +376,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Activity operations
-  async getRecentActivity(): Promise<Array<{ type: string; message: string; timestamp: Date }>> {
+  async getRecentActivity(): Promise<Array<{ id: string; type: string; title: string; fileName: string; message: string; timestamp: Date; paperId?: string }>> {
     const recentPapers = await db
       .select()
       .from(questionPapers)
       .orderBy(desc(questionPapers.createdAt))
-      .limit(5);
+      .limit(10);
 
-    const recentDownloads = await db
-      .select()
-      .from(downloads)
-      .orderBy(desc(downloads.downloadedAt))
-      .limit(5);
+    const activity: Array<{ id: string; type: string; title: string; fileName: string; message: string; timestamp: Date; paperId?: string }> = [];
 
-    const activity: Array<{ type: string; message: string; timestamp: Date }> = [];
-
-    recentPapers.forEach((paper) => {
+    recentPapers.forEach((paper, index) => {
       activity.push({
+        id: `upload-${paper.id}-${index}`,
         type: "upload",
+        title: paper.title,
+        fileName: paper.fileName,
         message: `Question paper "${paper.title}" uploaded`,
         timestamp: paper.createdAt || new Date(),
-      });
-    });
-
-    recentDownloads.forEach((download) => {
-      activity.push({
-        type: "download",
-        message: "Question paper downloaded",
-        timestamp: download.downloadedAt || new Date(),
+        paperId: paper.id,
       });
     });
 
