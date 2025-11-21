@@ -15,16 +15,18 @@ export async function apiRequest(
   const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
   
   // Add admin token if available
-  const adminToken = localStorage.getItem("adminToken");
+  const adminToken = typeof window !== 'undefined' ? localStorage.getItem("adminToken") : null;
+  const isAdmin = !!adminToken;
+  
   if (adminToken) {
     headers["Authorization"] = `Bearer ${adminToken}`;
   }
   
   const res = await fetch(url, {
     method,
-    headers,
+    headers: Object.keys(headers).length > 0 ? headers : {},
     body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
+    credentials: isAdmin ? "omit" : "include",
   });
 
   await throwIfResNotOk(res);
@@ -40,14 +42,16 @@ export const getQueryFn: <T>(options: {
     const headers: Record<string, string> = {};
     
     // Add admin token if available
-    const adminToken = localStorage.getItem("adminToken");
+    const adminToken = typeof window !== 'undefined' ? localStorage.getItem("adminToken") : null;
+    const isAdmin = !!adminToken;
+    
     if (adminToken) {
       headers["Authorization"] = `Bearer ${adminToken}`;
     }
     
     const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-      headers: Object.keys(headers).length > 0 ? headers : undefined,
+      credentials: isAdmin ? "omit" : "include",
+      headers: Object.keys(headers).length > 0 ? headers : {},
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
