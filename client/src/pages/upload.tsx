@@ -138,6 +138,8 @@ export default function Upload() {
       form.reset();
       setSelectedFile(null);
       queryClient.invalidateQueries({ queryKey: ["/api/questions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activity/recent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
