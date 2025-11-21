@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Settings as SettingsIcon, Database, Users, BookOpen } from "lucide-react";
@@ -8,6 +9,7 @@ import { Settings as SettingsIcon, Database, Users, BookOpen } from "lucide-reac
 export default function Settings() {
   const { toast } = useToast();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -59,7 +61,7 @@ export default function Settings() {
             <p className="text-sm text-muted-foreground mb-4">
               View database statistics and perform maintenance operations
             </p>
-            <Button variant="outline" data-testid="button-database-settings">
+            <Button variant="outline" onClick={() => navigate("/dashboard")} data-testid="button-database-settings">
               View Database Stats
             </Button>
           </CardContent>
@@ -81,7 +83,7 @@ export default function Settings() {
             <p className="text-sm text-muted-foreground mb-4">
               Set default permissions for new users and manage roles
             </p>
-            <Button variant="outline" data-testid="button-permissions-settings">
+            <Button variant="outline" onClick={() => navigate("/users")} data-testid="button-permissions-settings">
               Configure Permissions
             </Button>
           </CardContent>
@@ -103,7 +105,7 @@ export default function Settings() {
             <p className="text-sm text-muted-foreground mb-4">
               Set upload limits, allowed file types, and default categories
             </p>
-            <Button variant="outline" data-testid="button-question-settings">
+            <Button variant="outline" onClick={() => navigate("/questions")} data-testid="button-question-settings">
               Configure Settings
             </Button>
           </CardContent>
@@ -125,7 +127,7 @@ export default function Settings() {
             <p className="text-sm text-muted-foreground mb-4">
               Configure application name, branding, and other general settings
             </p>
-            <Button variant="outline" data-testid="button-system-settings">
+            <Button variant="outline" onClick={() => navigate("/categories")} data-testid="button-system-settings">
               System Configuration
             </Button>
           </CardContent>
