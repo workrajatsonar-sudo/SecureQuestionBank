@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         chapterId: chapterId || null,
         year: year ? parseInt(year) : null,
         type: type || null,
-        uploadedBy: userId,
+        uploadedBy: userId === "admin-system" ? null : userId,
       };
 
       // Validate with Zod
