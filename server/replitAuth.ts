@@ -144,6 +144,12 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       if (decoded.type === "admin") {
         console.log("[AUTH] Admin token verified");
+        // Set req.user for admin token so endpoints can access req.user.claims.sub
+        (req as any).user = {
+          claims: {
+            sub: "admin-system",
+          },
+        };
         return next();
       }
     } catch (error) {
