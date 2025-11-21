@@ -98,8 +98,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Recent activity route
   app.get("/api/activity/recent", isAuthenticated, async (req, res) => {
     try {
-      // For now, return empty array - can be enhanced later
-      res.json([]);
+      const activity = await storage.getRecentActivity();
+      res.json(activity);
     } catch (error) {
       console.error("Error fetching activity:", error);
       res.status(500).json({ message: "Failed to fetch activity" });

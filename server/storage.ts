@@ -93,6 +93,9 @@ export interface IStorage {
     totalUsers: number;
     totalCategories: number;
   }>;
+
+  // Activity operations
+  getRecentActivity(): Promise<Array<{ type: string; message: string; timestamp: Date }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -370,6 +373,41 @@ export class DatabaseStorage implements IStorage {
       totalUsers: userCount?.count || 0,
       totalCategories,
     };
+  }
+
+  // Activity operations
+  async getRecentActivity(): Promise<Array<{ type: string; message: string; timestamp: Date }>> {
+    const recentPapers = await db
+      .select()
+      .from(questionPapers)
+      .orderBy(desc(questionPapers.createdAt))
+      .limit(5);
+
+    const recentDownloads = await db
+      .select()
+      .from(downloads)
+      .orderBy(desc(downloads.downloadedAt))
+      .limit(5);
+
+    const activity: Array<{ type: string; message: string; timestamp: Date }> = [];
+
+    recentPapers.forEach((paper) => {
+      activity.push({
+        type: "upload",
+        message: `Question paper "${paper.title}" uploaded`,
+        timestamp: paper.createdAt || new Date(),
+      });
+    });
+
+    recentDownloads.forEach((download) => {
+      activity.push({
+        type: "download",
+        message: "Question paper downloaded",
+        timestamp: download.downloadedAt || new Date(),
+      });
+    });
+
+    return activity.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()).slice(0, 10);
   }
 }
 

@@ -49,7 +49,23 @@ export const getQueryFn: <T>(options: {
       }
     }
     
-    const res = await fetch(queryKey.join("/") as string, {
+    // Build URL with proper query parameters
+    let url = queryKey[0] as string;
+    if (queryKey.length > 1 && typeof queryKey[1] === 'object' && queryKey[1] !== null) {
+      const params = new URLSearchParams();
+      const filters = queryKey[1] as Record<string, any>;
+      for (const [key, value] of Object.entries(filters)) {
+        if (value !== undefined && value !== null && value !== "all") {
+          params.append(key, String(value));
+        }
+      }
+      const queryString = params.toString();
+      if (queryString) {
+        url = `${url}?${queryString}`;
+      }
+    }
+    
+    const res = await fetch(url, {
       credentials: "include",
       headers,
     });
