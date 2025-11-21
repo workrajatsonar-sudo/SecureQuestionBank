@@ -119,7 +119,15 @@ export function AppSidebar() {
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => window.location.href = "/api/logout"}
+            onClick={() => {
+              const adminToken = localStorage.getItem("adminToken");
+              if (adminToken) {
+                localStorage.removeItem("adminToken");
+                window.location.href = "/";
+              } else {
+                window.location.href = "/api/logout";
+              }
+            }}
             data-testid="button-logout"
           >
             <LogOut className="w-4 h-4" />

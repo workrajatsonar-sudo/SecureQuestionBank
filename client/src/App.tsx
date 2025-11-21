@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -17,10 +18,11 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(!!localStorage.getItem("adminToken"));
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
+      {(isLoading || !isAuthenticated) && !isAdminLoggedIn ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
@@ -39,13 +41,22 @@ function Router() {
 
 function AppLayout() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(!!localStorage.getItem("adminToken"));
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setIsAdminLoggedIn(!!localStorage.getItem("adminToken"));
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   const style = {
     "--sidebar-width": "16rem",
     "--sidebar-width-icon": "3rem",
   };
 
-  if (!isLoading && isAuthenticated) {
+  if (!isLoading && (isAuthenticated || isAdminLoggedIn)) {
     return (
       <SidebarProvider style={style as React.CSSProperties}>
         <div className="flex h-screen w-full">
