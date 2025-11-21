@@ -134,8 +134,25 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
+  const authHeader = req.headers.authorization;
+  const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  // Check for admin JWT token in Authorization header
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.substring(7);
+    try {
+      const jwt = require("jsonwebtoken");
+      const decoded = jwt.verify(token, JWT_SECRET);
+      if (decoded.type === "admin") {
+        return next();
+      }
+    } catch (error) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+  }
+
+  // Check for Replit Auth session
+  if (!req.isAuthenticated() || !user?.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
