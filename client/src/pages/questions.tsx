@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Download, Eye, Grid3x3, List, FileText } from "lucide-react";
+import { Search, Download, Eye, Grid3x3, List, FileText, Trash2 } from "lucide-react";
 
 interface QuestionPaperWithDetails extends QuestionPaper {
   class: Class | null;
@@ -36,7 +36,8 @@ interface QuestionPaperWithDetails extends QuestionPaper {
 
 export default function Questions() {
   const { toast } = useToast();
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<string>("all");
@@ -123,6 +124,39 @@ export default function Questions() {
       toast({
         title: "Download failed",
         description: "Could not download the file. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (paperId: string) => {
+      const response = await apiRequest("DELETE", `/api/questions/${paperId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Deleted",
+        description: "Question paper deleted successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/questions"] });
+      setPreviewPaper(null);
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Delete failed",
+        description: "Could not delete the question paper. Please try again.",
         variant: "destructive",
       });
     },
@@ -337,6 +371,17 @@ export default function Questions() {
                     >
                       <Download className="w-4 h-4" />
                     </Button>
+                    {isAdmin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => deleteMutation.mutate(paper.id)}
+                        disabled={deleteMutation.isPending}
+                        data-testid={`button-delete-${paper.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -381,6 +426,17 @@ export default function Questions() {
                     >
                       <Download className="w-4 h-4" />
                     </Button>
+                    {isAdmin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => deleteMutation.mutate(paper.id)}
+                        disabled={deleteMutation.isPending}
+                        data-testid={`button-delete-list-${paper.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -449,18 +505,33 @@ export default function Questions() {
               </p>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPreviewPaper(null)} data-testid="button-cancel-preview">
-              Cancel
-            </Button>
-            <Button
-              onClick={() => previewPaper && downloadMutation.mutate(previewPaper.id)}
-              disabled={downloadMutation.isPending}
-              data-testid="button-confirm-download"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              {downloadMutation.isPending ? "Downloading..." : "Download"}
-            </Button>
+          <DialogFooter className="flex gap-2 justify-between">
+            <div>
+              {isAdmin && (
+                <Button
+                  variant="destructive"
+                  onClick={() => previewPaper && deleteMutation.mutate(previewPaper.id)}
+                  disabled={deleteMutation.isPending}
+                  data-testid="button-confirm-delete"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                </Button>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setPreviewPaper(null)} data-testid="button-cancel-preview">
+                Cancel
+              </Button>
+              <Button
+                onClick={() => previewPaper && downloadMutation.mutate(previewPaper.id)}
+                disabled={downloadMutation.isPending}
+                data-testid="button-confirm-download"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                {downloadMutation.isPending ? "Downloading..." : "Download"}
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
