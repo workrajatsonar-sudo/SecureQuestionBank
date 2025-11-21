@@ -184,38 +184,90 @@ export default function Questions() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
           <Select value={selectedClass} onValueChange={setSelectedClass}>
-          <SelectTrigger className="w-full md:w-48" data-testid="select-class">
-            <SelectValue placeholder="Class" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Classes</SelectItem>
-            {classes?.map((cls) => (
-              <SelectItem key={cls.id} value={cls.id}>{cls.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-          <SelectTrigger className="w-full md:w-48" data-testid="select-subject">
-            <SelectValue placeholder="Subject" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Subjects</SelectItem>
-            {subjects?.map((subject) => (
-              <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={selectedMedium} onValueChange={setSelectedMedium}>
-          <SelectTrigger className="w-full md:w-48" data-testid="select-medium">
-            <SelectValue placeholder="Medium" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Mediums</SelectItem>
-            {mediums?.map((medium) => (
-              <SelectItem key={medium.id} value={medium.id}>{medium.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectTrigger className="w-full" data-testid="select-class">
+              <SelectValue placeholder="Class" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {classes?.map((cls) => (
+                <SelectItem key={cls.id} value={cls.id}>{cls.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+            <SelectTrigger className="w-full" data-testid="select-subject">
+              <SelectValue placeholder="Subject" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {subjects?.map((subject) => (
+                <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedMedium} onValueChange={setSelectedMedium}>
+            <SelectTrigger className="w-full" data-testid="select-medium">
+              <SelectValue placeholder="Medium" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {mediums?.map((medium) => (
+                <SelectItem key={medium.id} value={medium.id}>{medium.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedChapter} onValueChange={setSelectedChapter}>
+            <SelectTrigger className="w-full" data-testid="select-chapter">
+              <SelectValue placeholder="Chapter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {chapters?.map((ch) => (
+                <SelectItem key={ch.id} value={ch.id}>{ch.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedYear} onValueChange={setSelectedYear}>
+            <SelectTrigger className="w-full" data-testid="select-year">
+              <SelectValue placeholder="Year" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i).map((year) => (
+                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedType} onValueChange={setSelectedType}>
+            <SelectTrigger className="w-full" data-testid="select-type">
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="Practice">Practice</SelectItem>
+              <SelectItem value="Final">Final</SelectItem>
+              <SelectItem value="Mid-term">Mid-term</SelectItem>
+              <SelectItem value="Quiz">Quiz</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full" data-testid="select-sort">
+              <SelectValue placeholder="Sort" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest</SelectItem>
+              <SelectItem value="oldest">Oldest</SelectItem>
+              <SelectItem value="downloads">Most Downloaded</SelectItem>
+              <SelectItem value="title">A-Z</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {papersLoading ? (
