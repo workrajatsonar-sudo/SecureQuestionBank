@@ -106,9 +106,21 @@ export default function Upload() {
       if (values.year) formData.append("year", values.year);
       if (values.type) formData.append("type", values.type);
 
+      const headers: Record<string, string> = {};
+      
+      // Add admin token if available
+      if (typeof window !== 'undefined') {
+        const adminToken = localStorage.getItem("adminToken");
+        if (adminToken) {
+          headers["Authorization"] = `Bearer ${adminToken}`;
+        }
+      }
+
       const response = await fetch("/api/questions/upload", {
         method: "POST",
         body: formData,
+        credentials: "include",
+        headers,
       });
 
       if (!response.ok) {
