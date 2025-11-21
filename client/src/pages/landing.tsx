@@ -1,8 +1,84 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Search, Download, FolderTree } from "lucide-react";
+import { BookOpen, Search, Download, FolderTree, Lock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const adminLoginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type AdminLoginValues = z.infer<typeof adminLoginSchema>;
 
 export default function Landing() {
+  const { toast } = useToast();
+  const [isAdminDialogOpen, setIsAdminDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const form = useForm<AdminLoginValues>({
+    resolver: zodResolver(adminLoginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const onAdminSubmit = async (data: AdminLoginValues) => {
+    try {
+      setIsLoading(true);
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        toast({
+          title: "Login Failed",
+          description: error.message || "Invalid credentials",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const result = await response.json();
+      if (result.token) {
+        localStorage.setItem("adminToken", result.token);
+        window.location.href = "/";
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Login failed. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
@@ -11,9 +87,20 @@ export default function Landing() {
             <BookOpen className="w-6 h-6 text-primary" />
             <h1 className="text-xl font-semibold">Question Bank</h1>
           </div>
-          <Button onClick={() => window.location.href = "/api/login"} data-testid="button-login">
-            Log In
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsAdminDialogOpen(true)}
+              data-testid="button-admin-login"
+            >
+              <Lock className="w-4 h-4 mr-1" />
+              Admin
+            </Button>
+            <Button onClick={() => window.location.href = "/api/login"} data-testid="button-login">
+              Log In
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -109,6 +196,53 @@ export default function Landing() {
           <p>© 2024 Question Bank. All rights reserved.</p>
         </div>
       </footer>
+
+      <Dialog open={isAdminDialogOpen} onOpenChange={setIsAdminDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Admin Login</DialogTitle>
+            <DialogDescription>Enter admin credentials to access the admin panel</DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onAdminSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Username</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter username" {...field} data-testid="input-admin-username" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="Enter password" {...field} data-testid="input-admin-password" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsAdminDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isLoading} data-testid="button-admin-login-submit">
+                  {isLoading ? "Logging in..." : "Login"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

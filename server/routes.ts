@@ -3,9 +3,18 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import { insertClassSchema, insertSubjectSchema, insertMediumSchema, insertChapterSchema, insertQuestionPaperSchema } from "@shared/schema";
+
+// Admin credentials - demo credentials
+const ADMIN_CREDENTIALS = {
+  username: "admin",
+  password: "admin123"
+};
+
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "uploads");
@@ -38,6 +47,27 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // Admin login endpoint
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
+      if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+        const token = jwt.sign({ type: "admin", username }, JWT_SECRET, { expiresIn: "7d" });
+        return res.json({ token, message: "Admin login successful" });
+      }
+
+      res.status(401).json({ message: "Invalid credentials" });
+    } catch (error) {
+      console.error("Error in admin login:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
 
   // Auth routes
   app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
