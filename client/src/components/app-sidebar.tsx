@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen } from "lucide-react";
+import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -30,6 +30,11 @@ export function AppSidebar() {
       title: "Question Bank",
       url: "/questions",
       icon: BookOpen,
+    },
+    {
+      title: "QPGPT",
+      url: "/qpgpt",
+      icon: MessageCircle,
     },
     {
       title: "Upload",
