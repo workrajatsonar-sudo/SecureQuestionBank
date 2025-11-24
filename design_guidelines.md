@@ -2,15 +2,15 @@
 
 ## Design Approach
 
-**Selected Approach:** Design System (Productivity-Focused)
+**Selected Approach:** Design System (Productivity-Focused with Refined Aesthetic)
 
-**Justification:** This is a utility-focused, information-dense application similar to productivity tools like Notion, Linear, or Vercel Dashboard. Users need efficient access to data, clear hierarchy, and intuitive workflows for managing question papers.
+**Primary Reference:** Linear + Vercel Dashboard aesthetic with Gen-X sophistication
 
 **Key Design Principles:**
-- Clarity over decoration: Every element serves a functional purpose
-- Scannable interfaces: Dense information presented in digestible chunks
-- Consistent patterns: Predictable interactions reduce cognitive load
-- Efficiency-first: Minimize clicks to complete common tasks
+- Clarity through refinement: Polished, professional interfaces with subtle depth
+- Information hierarchy: Strategic use of gradients and typography weight
+- Smooth, purposeful interactions: Transitions that feel premium without distraction
+- Dark-first design: Optimized for extended use with sophisticated light mode alternative
 
 ---
 
@@ -18,253 +18,269 @@
 
 ### A. Typography
 
-**Font Family:** Inter (via Google Fonts CDN)
-- Primary font for all text
-- Excellent readability at small sizes for data tables
+**Font Families:** 
+- **Primary:** Inter (all UI, data, labels)
+- **Display/Headers:** Cal Sans or Playfair Display for hero sections and major headings (refined Gen-X elegance)
 
 **Type Scale:**
-- **Page Titles:** text-3xl font-bold (Admin Dashboard, Question Bank)
-- **Section Headers:** text-xl font-semibold (Categories, Recent Uploads)
-- **Card/Component Titles:** text-lg font-medium
-- **Body Text:** text-base font-normal
-- **Metadata/Secondary:** text-sm text-gray-600
-- **Micro Copy (labels, badges):** text-xs font-medium uppercase tracking-wide
+- **Hero/Landing:** text-5xl md:text-6xl font-bold (display font)
+- **Page Titles:** text-3xl font-bold 
+- **Section Headers:** text-2xl font-semibold
+- **Card Titles:** text-lg font-medium
+- **Body:** text-base font-normal
+- **Metadata:** text-sm with reduced opacity
+- **Labels:** text-xs font-medium uppercase tracking-wider
+
+**Typography Treatment:**
+- Generous line-height (1.6 for body, 1.2 for headings)
+- Letter-spacing: subtle tracking on uppercase labels
+- Font smoothing: antialiased for crisp rendering
 
 ### B. Layout System
 
-**Spacing Units:** Tailwind units of **2, 4, 6, 8, 12, 16**
-- `p-4, p-6, p-8` for component padding
-- `gap-4, gap-6, gap-8` for grid/flex spacing
-- `space-y-6, space-y-8` for vertical stacking
-- `mb-2, mb-4, mb-6` for text hierarchy
+**Spacing Units:** Tailwind units of **2, 4, 6, 8, 12, 16, 20, 24**
+
+**Vertical Rhythm:**
+- Section padding: `py-20 lg:py-32` for marketing pages
+- Component padding: `p-6, p-8, p-12`
+- Stack spacing: `space-y-8, space-y-12, space-y-16`
+- Card gaps: `gap-6, gap-8`
 
 **Container Strategy:**
-- Full app: `max-w-7xl mx-auto` for main content
-- Admin panels: `w-full` with internal `px-6 lg:px-8` padding
-- Modals/Forms: `max-w-2xl` for focused workflows
-- Data tables: `w-full overflow-x-auto` for responsiveness
+- App content: `max-w-7xl mx-auto px-6 lg:px-8`
+- Forms/modals: `max-w-2xl`
+- Text content: `max-w-4xl`
+- Full-bleed sections with inner constraints
 
-**Grid Patterns:**
-- Question cards: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`
-- Dashboard stats: `grid-cols-2 lg:grid-cols-4 gap-4`
-- Category chips: `flex flex-wrap gap-2`
+---
+
+## Visual Treatment
+
+### Depth & Elevation
+
+**Surface Layering:**
+- Base surface: primary background
+- Elevated cards: subtle border with soft shadow
+- Interactive elements: border with glow on hover
+- Modals: strong shadow with backdrop blur
+
+**Gradient Applications:**
+- Hero backgrounds: diagonal mesh gradients (subtle, 2-3 colors)
+- Card backgrounds: radial gradients from corners (very subtle)
+- Button accents: linear gradients on primary actions
+- Section dividers: gradient borders between major sections
+
+**Glass Morphism (Strategic Use):**
+- Navigation overlays: backdrop-blur-xl with border
+- Floating action panels: semi-transparent with blur
+- Modal headers: translucent with gradient
+
+### Effects & Refinement
+
+**Borders:**
+- Standard: 1px with reduced opacity
+- Accent: gradient borders on featured cards
+- Subtle inset borders for depth
+
+**Shadows:**
+- Cards: multi-layer shadow (soft + sharp edge)
+- Elevated: stronger shadow on hover
+- Modals: dramatic shadow with color tint
+
+**Corner Radius:**
+- Small elements: `rounded-lg` (8px)
+- Cards: `rounded-xl` (12px)
+- Modals: `rounded-2xl` (16px)
+- Buttons: `rounded-lg` or `rounded-full` for icon buttons
 
 ---
 
 ## Component Library
 
-### 1. Navigation & Header
+### 1. Navigation
 
-**Admin Sidebar (Desktop):**
-- Fixed left sidebar: `w-64 h-screen border-r`
-- Logo/branding: top section with `p-6`
-- Navigation items: `flex items-center gap-3 px-4 py-3 rounded-lg` (hover state)
-- Active state: subtle left border indicator
-- User profile: bottom fixed section
-
-**Mobile Navigation:**
-- Hamburger menu trigger: top-left
-- Slide-out drawer overlay
-- Close button: top-right of drawer
+**Admin Sidebar:**
+- Width: `w-64`, full-height with gradient background
+- Logo area: `p-6` with wordmark + icon
+- Nav items: `flex items-center gap-3 px-4 py-3 rounded-lg` with icon
+- Active state: gradient background + glow effect
+- Bottom section: user profile with avatar, name, role badge
 
 **Top Bar:**
-- `h-16 border-b px-6 flex items-center justify-between`
-- Left: Page title + breadcrumb
-- Right: Search, notifications, user avatar dropdown
+- `h-16` with border-b and gradient overlay
+- Breadcrumb navigation with chevron separators
+- Right section: global search (expandable), notifications bell, theme toggle, user menu
 
 ### 2. Dashboard Components
 
 **Stat Cards:**
-```
-- Card structure: rounded-lg border p-6
-- Icon: 40x40 rounded background with icon (Heroicons)
-- Label: text-sm text-gray-600
-- Value: text-3xl font-bold
-- Trend indicator: small badge with arrow icon
-```
+- `rounded-xl border p-6` with gradient background
+- Icon: `48x48` in colored rounded square with glow
+- Label + value stacked, trend indicator with arrow
+- Hover: subtle lift with enhanced glow
 
-**Recent Activity Feed:**
-- List items with avatar + metadata
-- Timestamp: text-xs text-gray-500
-- Action description with inline badges
+**Quick Actions Panel:**
+- Grid of action cards with icons
+- `grid-cols-2 lg:grid-cols-4 gap-4`
+- Each card: icon, title, description
 
-### 3. Question Bank Listing
+**Activity Timeline:**
+- Vertical line connector
+- Activity dots with pulse animation
+- Avatar + action description + timestamp
+- Grouped by date headers
 
-**View Toggle:**
-- Grid/List icons (Heroicons: Squares2X2Icon, ListBulletIcon)
-- Active state: filled background
+### 3. Question Bank Interface
 
-**Question Cards (Grid View):**
-```
-- Border card with hover elevation
-- Top: Preview thumbnail or subject icon (64x64)
-- Title: text-lg font-semibold, 2-line clamp
-- Metadata row: flex with badges (class, subject, medium)
-- Chapter: text-sm with folder icon
-- Actions: Download + Preview icons (bottom-right)
-```
-
-**Table View (List):**
-- Zebra striping for rows
-- Columns: Title | Class | Subject | Medium | Chapter | Year | Actions
-- Sortable headers with caret icons
-- Checkbox column for bulk selection
-
-**Filter Panel:**
-- Sticky top or left sidebar
-- Collapsible sections (Class, Subject, Medium, Chapter)
+**Filter Sidebar:**
+- Sticky scroll with `backdrop-blur-xl`
+- Collapsible category sections with chevron icons
 - Multi-select checkboxes with counts
-- Apply/Clear buttons at bottom
+- Active filters: chips with remove button
+- Apply button: gradient primary style
 
-### 4. Upload Interface
+**Question Cards (Grid):**
+- `rounded-xl border` with gradient hover effect
+- Preview thumbnail or subject icon (gradient background)
+- Title: 2-line clamp, font-semibold
+- Metadata badges: `rounded-full px-3 py-1 text-xs`
+- Chapter with folder icon
+- Bottom actions: icon buttons (download, preview, share)
 
-**File Upload Zone:**
-- Dashed border, `min-h-48` drop area
-- Center: Upload icon + "Drag files or click to browse"
-- Accepted formats: text-xs below
-- File list appears below with progress bars
+**Table View:**
+- Striped rows with subtle gradient
+- Sortable headers with caret icons
+- Inline action menu (ellipsis icon)
+- Bulk selection with floating action toolbar
 
-**Metadata Form:**
-- Two-column layout on desktop: `grid-cols-2 gap-6`
-- Labels: text-sm font-medium mb-2
-- Select dropdowns: custom styled with chevron icons
-- Text inputs: `rounded-lg border px-4 py-2`
-- Textarea for description: `h-32`
-- Submit button: full-width on mobile, auto on desktop
-
-### 5. Category Management
-
-**CRUD Interface:**
-- Table with inline editing
-- Add button: top-right with plus icon
-- Edit: pencil icon in row
-- Delete: trash icon with confirmation modal
-- Drag handles for reordering (optional)
-
-### 6. Modals & Dialogs
-
-**Preview Modal:**
-- Max-width: `max-w-4xl`
-- Header: title + close button (X icon)
-- Body: two-column layout
-  - Left: metadata list (key-value pairs)
-  - Right: preview image or file icon
-- Footer: Download primary button + Cancel
-
-**Confirmation Dialogs:**
-- Centered, `max-w-md`
-- Icon at top (warning/info)
-- Message: text-center
-- Actions: Cancel (ghost) + Confirm (primary)
-
-### 7. Forms & Inputs
+### 4. Forms & Inputs
 
 **Input Fields:**
-- Height: `h-10` or `h-12` for comfort
-- Border: `border rounded-lg`
-- Focus: ring effect (ring-2 ring-offset-2)
-- Error state: red border + error text below
+- `h-12 rounded-lg border px-4` with focus ring
+- Floating labels or top-aligned
+- Icon prefix/suffix support
+- Error state: red border + shake animation
 
-**Buttons:**
-- Primary: solid background, `px-6 py-2.5 rounded-lg font-medium`
-- Secondary: border + transparent, same padding
-- Icon buttons: `w-10 h-10 rounded-lg` center aligned
-- Disabled: reduced opacity
+**Advanced Search:**
+- Expandable from header icon
+- Full-width overlay with `backdrop-blur-2xl`
+- Recent searches, filters, keyboard shortcuts
+- Results with instant preview
 
-**Search Bar:**
-- Icon prefix (MagnifyingGlassIcon)
-- `w-full md:w-96` responsive width
-- Placeholder: "Search question papers..."
+**File Upload:**
+- Dashed border drop zone, `min-h-64`
+- Center: cloud icon + "Drop files or browse"
+- Upload progress: linear gradient progress bar
+- File list: thumbnails + metadata + remove button
 
-### 8. Data Displays
+### 5. Modals & Overlays
 
-**Tables:**
-- Header: `bg-gray-50 border-b`
-- Cells: `px-6 py-4`
-- Hover: subtle background change on rows
-- Pagination: bottom-center with page numbers + prev/next
+**Preview Modal:**
+- `max-w-5xl` centered with `backdrop-blur-xl`
+- Split layout: metadata (left 1/3) + preview (right 2/3)
+- Header: gradient with close button
+- Footer: action buttons (download primary, share secondary)
 
-**Badges:**
-- Small: `px-2 py-1 text-xs rounded-full`
-- Semantic variants: info, success, warning
-- Icon + text or text-only
+**Sheet Panels:**
+- Slide-in from right for detail views
+- `w-full md:w-2/3 lg:w-1/2`
+- Scrollable content with sticky header/footer
 
-**Empty States:**
-- Centered content with illustration/icon
-- Heading: text-xl font-semibold
-- Description: text-gray-600
-- Primary CTA button
+### 6. Data Visualization
 
----
+**Mini Charts (Dashboard):**
+- Sparkline charts in stat cards
+- Area charts with gradient fills
+- Bar charts for comparisons
+- Donut charts for category distribution
 
-## Page Layouts
-
-### Admin Dashboard
-- Sidebar + main content area
-- Stats grid: 4 cards across top
-- Two-column below: Recent uploads (left) + Activity feed (right)
-
-### Question Bank
-- Filter sidebar (collapsible on mobile): `w-64`
-- Main area: Toolbar (search, view toggle, sort) + grid/list
-- Pagination: bottom
-
-### Upload Page
-- Centered form: `max-w-3xl mx-auto`
-- Upload zone top, metadata form below
-- Progress indicator during upload
-
-### Category Management
-- Simple table layout with CRUD actions
-- Tabs for different category types (Classes, Subjects, Mediums, Chapters)
-
-### User Management
-- Table with role badges, status indicators
-- Bulk action toolbar when items selected
-- Add user button: top-right
+**Progress Indicators:**
+- Linear: gradient fill with glow
+- Circular: stroke with gradient
+- Skeleton loaders: shimmer effect
 
 ---
 
-## Animations
+## Images
 
-Use **sparingly** and only for:
-- Modal enter/exit: scale + fade (duration-200)
-- Dropdown menus: slide down (duration-150)
-- Toast notifications: slide in from top-right
-- Loading states: subtle spinner or skeleton screens
+**Hero Section (Landing/Marketing Pages):**
+- Large hero image: students collaborating or studying with digital devices
+- Treatment: subtle gradient overlay from bottom, `min-h-[600px]`
+- Placement: full-width background with content overlay
+- Buttons on hero: `backdrop-blur-md bg-white/10 border` with no hover state changes
 
-**NO animations for:**
-- Standard hovers
-- Page transitions
-- Scrolling effects
+**Dashboard Empty States:**
+- Illustrations: minimal line-art style for empty question bank
+- Onboarding graphics: friendly but professional
 
----
-
-## Icons
-
-**Library:** Heroicons (Outline for most, Solid for active states)
-**CDN:** Include via npm or CDN in project
-**Common icons:**
-- Navigation: HomeIcon, FolderIcon, UsersIcon, CogIcon
-- Actions: PlusIcon, PencilIcon, TrashIcon, ArrowDownTrayIcon
-- UI: MagnifyingGlassIcon, XMarkIcon, ChevronDownIcon, EllipsisVerticalIcon
+**Category Icons:**
+- Subject illustrations: geometric, gradient-filled icons (64x64)
 
 ---
 
-## Responsive Behavior
+## Interactions & Animations
 
-**Breakpoints:**
-- Mobile: base (< 768px) - single column, stacked
-- Tablet: md (768px+) - 2-column grids
-- Desktop: lg (1024px+) - full layouts, sidebar visible
+**Micro-Interactions:**
+- Button press: subtle scale-down (scale-98)
+- Card hover: lift + glow intensify (duration-300)
+- Input focus: ring growth animation
+- Success states: checkmark with scale + fade
 
-**Mobile Adjustments:**
-- Hide sidebar, show hamburger menu
-- Stack filter panel as drawer
-- Full-width cards in grid
-- Horizontal scroll for tables
-- Bottom fixed action buttons where appropriate
+**Page Transitions:**
+- Modal enter: scale-95 + fade (duration-200)
+- Sheet slide: slide-in-right (duration-300)
+- Toast notifications: slide-down from top (duration-200)
+
+**Loading States:**
+- Skeleton screens with shimmer gradient
+- Spinner: rotating gradient ring
+- Progress bars: animated gradient fill
+
+**Smooth Scrolling:**
+- Sections fade-in on scroll (intersection observer)
+- Parallax on hero images (subtle)
+- Sticky headers with blur background
 
 ---
 
-This design creates a professional, efficient interface that prioritizes usability and data clarity while maintaining a modern aesthetic consistent with leading productivity applications.
+## Responsive Strategy
+
+**Mobile Adaptations:**
+- Hide sidebar → hamburger menu with drawer
+- Stack filter panel as bottom sheet
+- Full-width cards, no grid
+- Fixed bottom action bar for primary CTAs
+- Simplified stat cards (2-column grid)
+
+**Tablet (md: 768px+):**
+- 2-column grids for cards
+- Side-by-side filter + content
+- Expanded navigation items
+
+**Desktop (lg: 1024px+):**
+- Full sidebar visible
+- 3-4 column card grids
+- Multi-panel layouts
+- Hover states fully enabled
+
+---
+
+## Accessibility & Polish
+
+**Focus States:**
+- Visible ring with offset
+- Keyboard navigation indicators
+- Skip to content link
+
+**Theme Toggle:**
+- Smooth transition between dark/light (duration-300)
+- System preference detection
+- Persistent user choice
+
+**Performance:**
+- Lazy load images
+- Virtualized long lists
+- Debounced search inputs
+- Optimized gradient rendering
+
+This design creates a sophisticated, productivity-focused interface that balances professional utility with refined aesthetics through strategic use of gradients, typography hierarchy, and polished interactions.

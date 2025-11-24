@@ -355,15 +355,15 @@ export default function QPGPT() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-background to-muted/20">
+    <div className="h-full flex flex-col bg-gradient-to-b from-background via-background to-muted/10">
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message, index) => (
-          <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+          <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} animate-fadeInUp`}>
             <div
-              className={`max-w-md lg:max-w-2xl rounded-lg p-4 ${
+              className={`max-w-md lg:max-w-2xl rounded-lg p-4 transition-smooth ${
                 message.role === "user"
-                  ? "bg-primary text-primary-foreground rounded-br-none"
-                  : "bg-muted text-foreground rounded-bl-none border"
+                  ? "bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-br-none shadow-md"
+                  : "bg-card text-foreground rounded-bl-none border border-border/50 shadow-sm"
               }`}
             >
               {message.role === "assistant" && index === messages.length - 1 && currentStep !== "language" ? (
@@ -606,8 +606,8 @@ export default function QPGPT() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input area */}
-      <div className="border-t p-4 bg-background">
+      {/* Refined Input area */}
+      <div className="border-t border-border/50 p-4 bg-gradient-to-t from-card to-background backdrop-blur-sm">
         <div className="flex gap-2">
           <Input
             placeholder={
