@@ -613,12 +613,12 @@ ${paperContent ? `\nADDITIONAL INSTRUCTIONS\n━━━━━━━━━━━�
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 lg:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/5 to-background p-6 lg:p-8">
       <div className="max-w-5xl mx-auto">
         <Button
           variant="ghost"
           onClick={() => navigate("/qpgpt")}
-          className="mb-6 text-cyan-400 hover:text-cyan-300 hover:bg-slate-800/50"
+          className="mb-6"
           data-testid="button-back-to-qpgpt"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -629,13 +629,13 @@ ${paperContent ? `\nADDITIONAL INSTRUCTIONS\n━━━━━━━━━━━�
           {/* Header */}
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <Sparkles className="w-8 h-8 text-purple-400" />
-              <h1 className="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+              <Sparkles className="w-8 h-8 text-primary" />
+              <h1 className="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-primary via-accent to-purple-500 bg-clip-text text-transparent">
                 {t.title}
               </h1>
-              <Sparkles className="w-8 h-8 text-pink-400" />
+              <Sparkles className="w-8 h-8 text-accent" />
             </div>
-            <p className="text-slate-300">
+            <p className="text-muted-foreground">
               {language === "english"
                 ? "Create professional, structured question papers with AI-powered formatting"
                 : language === "hindi"
@@ -658,8 +658,8 @@ ${paperContent ? `\nADDITIONAL INSTRUCTIONS\n━━━━━━━━━━━�
                 size="sm"
                 className={
                   language === lang.code
-                    ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
-                    : "border-slate-600 text-slate-300 hover:text-slate-100 hover:border-purple-500"
+                    ? "bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white border-0"
+                    : "border-border text-foreground hover:text-primary hover:border-primary/50"
                 }
                 data-testid={`button-lang-${lang.code}`}
               >
@@ -669,9 +669,9 @@ ${paperContent ? `\nADDITIONAL INSTRUCTIONS\n━━━━━━━━━━━�
           </div>
 
           {/* Input Form */}
-          <Card className="bg-slate-800/50 border-purple-500/30 backdrop-blur">
-            <CardHeader className="bg-gradient-to-r from-purple-900/30 to-pink-900/30 border-b border-purple-500/20">
-              <CardTitle className="text-purple-300">
+          <Card className="bg-gradient-to-br from-card to-card/95 border border-border/40 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 border-b border-border/40">
+              <CardTitle className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
                 {language === "english"
                   ? "📋 Paper Details"
                   : language === "hindi"

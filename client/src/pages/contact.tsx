@@ -61,16 +61,18 @@ export default function Contact() {
   };
 
   return (
-    <div className="p-6 lg:p-8 bg-gradient-to-b from-background via-background to-muted/10 min-h-screen">
+    <div className="p-6 lg:p-10 bg-gradient-to-b from-background via-muted/5 to-background min-h-screen">
       {/* Header */}
       <div className="mb-12">
         <div className="flex items-center gap-3 mb-4">
-          <Mail className="w-8 h-8 text-primary" />
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5">
+            <Mail className="w-8 h-8 text-primary" />
+          </div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Get In Touch
           </h1>
         </div>
-        <p className="text-lg text-muted-foreground max-w-2xl">
+        <p className="text-lg text-muted-foreground max-w-2xl ml-0">
           Have questions or feedback? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
         </p>
       </div>
@@ -79,8 +81,8 @@ export default function Contact() {
         {/* Contact Information */}
         <div className="space-y-6">
           {/* Email */}
-          <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
+          <Card className="border border-primary/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-transparent pointer-events-none" />
             <CardContent className="p-6 relative">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center flex-shrink-0">
@@ -98,8 +100,8 @@ export default function Contact() {
           </Card>
 
           {/* Phone */}
-          <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent pointer-events-none" />
+          <Card className="border border-accent/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/8 via-transparent to-transparent pointer-events-none" />
             <CardContent className="p-6 relative">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center flex-shrink-0">
@@ -117,8 +119,8 @@ export default function Contact() {
           </Card>
 
           {/* Address */}
-          <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none" />
+          <Card className="border border-purple-200 dark:border-purple-800 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-transparent pointer-events-none" />
             <CardContent className="p-6 relative">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center flex-shrink-0">
@@ -137,12 +139,13 @@ export default function Contact() {
           </Card>
 
           {/* Response Time */}
-          <Card className="border-border/50 bg-muted/50">
-            <CardContent className="p-6">
+          <Card className="border border-emerald-200 dark:border-emerald-800 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 shadow-sm overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/8 via-transparent to-transparent pointer-events-none" />
+            <CardContent className="p-6 relative">
               <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-sm">Average Response Time</p>
+                  <p className="font-semibold text-sm text-foreground">Average Response Time</p>
                   <p className="text-xs text-muted-foreground mt-1">We typically respond within 24-48 hours</p>
                 </div>
               </div>
@@ -152,9 +155,9 @@ export default function Contact() {
 
         {/* Contact Form */}
         <div className="lg:col-span-2">
-          <Card className="border-border/50 hover-elevate transition-smooth">
-            <CardHeader>
-              <CardTitle>Send us a Message</CardTitle>
+          <Card className="border border-border/40 hover-elevate transition-smooth bg-gradient-to-br from-card to-card/95 shadow-sm">
+            <CardHeader className="pb-6 border-b border-border/40">
+              <CardTitle className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">Send us a Message</CardTitle>
             </CardHeader>
             <CardContent>
               {submitted ? (

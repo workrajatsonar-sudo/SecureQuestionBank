@@ -86,10 +86,10 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarContent>
+      <SidebarContent className="space-y-4">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4 py-6 text-lg font-semibold">
-            Question Bank
+          <SidebarGroupLabel className="px-4 py-4 text-xs font-bold uppercase tracking-widest bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg">
+            Main Menu
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -109,7 +109,7 @@ export function AppSidebar() {
 
         {isAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4">Administration</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-4 py-2 text-xs font-bold uppercase tracking-widest bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-lg">Administration</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {adminItems.map((item) => (
@@ -128,7 +128,7 @@ export function AppSidebar() {
         )}
 
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4">Support</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-4 py-2 text-xs font-bold uppercase tracking-widest bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-lg">Support</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {supportItems.map((item) => (

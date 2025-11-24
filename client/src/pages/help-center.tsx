@@ -107,22 +107,24 @@ export default function HelpCenter() {
   };
 
   return (
-    <div className="p-6 lg:p-8 bg-gradient-to-b from-background via-background to-muted/10 min-h-screen">
+    <div className="p-6 lg:p-10 bg-gradient-to-b from-background via-muted/5 to-background min-h-screen">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-12">
         <div className="flex items-center gap-3 mb-4">
-          <HelpCircle className="w-8 h-8 text-primary" />
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5">
+            <HelpCircle className="w-8 h-8 text-primary" />
+          </div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Help Center
           </h1>
         </div>
-        <p className="text-lg text-muted-foreground max-w-2xl">
+        <p className="text-lg text-muted-foreground max-w-2xl ml-0">
           Find answers to common questions about generating question papers, using QPGPT, and managing your question bank.
         </p>
       </div>
 
       {/* Category Filter */}
-      <div className="flex flex-wrap gap-2 mb-8">
+      <div className="flex flex-wrap gap-3 mb-10">
         {categories.map(category => (
           <Button
             key={category}
@@ -137,15 +139,15 @@ export default function HelpCenter() {
       </div>
 
       {/* Quick Start Guide */}
-      <Card className="mb-8 border-border/50 hover-elevate transition-smooth overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
-        <CardHeader className="relative">
-          <CardTitle className="flex items-center gap-2">
+      <Card className="mb-12 border border-primary/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-transparent pointer-events-none" />
+        <CardHeader className="relative pb-6 border-b border-primary/10">
+          <CardTitle className="flex items-center gap-2 text-xl">
             <Zap className="w-5 h-5 text-primary" />
             Quick Start: Generate Your First Question Paper
           </CardTitle>
         </CardHeader>
-        <CardContent className="relative space-y-4">
+        <CardContent className="relative space-y-4 pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { step: 1, title: "Go to Generator", desc: "Click 'Generator' in left sidebar" },
@@ -153,12 +155,12 @@ export default function HelpCenter() {
               { step: 3, title: "Paste Questions", desc: "One question per line" },
               { step: 4, title: "Generate & Download", desc: "Select types and difficulty" }
             ].map(item => (
-              <div key={item.step} className="p-4 rounded-lg bg-card border border-border/50 hover-elevate transition-smooth">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center text-white text-sm font-bold">
+              <div key={item.step} className="p-5 rounded-xl bg-gradient-to-br from-muted/50 to-muted/20 border border-border/50 hover-elevate transition-smooth shadow-sm">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center text-white text-sm font-bold shadow-md">
                     {item.step}
                   </div>
-                  <p className="font-semibold">{item.title}</p>
+                  <p className="font-bold text-foreground">{item.title}</p>
                 </div>
                 <p className="text-sm text-muted-foreground">{item.desc}</p>
               </div>
@@ -168,16 +170,16 @@ export default function HelpCenter() {
       </Card>
 
       {/* FAQs */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
         {filteredFaqs.map(faq => (
           <Card 
             key={faq.id} 
-            className="border-border/50 hover-elevate transition-smooth cursor-pointer"
+            className="border border-border/40 hover-elevate transition-smooth cursor-pointer bg-gradient-to-br from-card to-card/95 shadow-sm"
             onClick={() => toggleExpand(faq.id)}
             data-testid={`card-faq-${faq.id}`}
           >
-            <CardContent className="p-4">
+            <CardContent className="p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
@@ -205,15 +207,15 @@ export default function HelpCenter() {
       </div>
 
       {/* Troubleshooting Tips */}
-      <Card className="mt-8 border-border/50 hover-elevate transition-smooth overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent pointer-events-none" />
-        <CardHeader className="relative">
-          <CardTitle className="flex items-center gap-2">
+      <Card className="mt-12 border border-accent/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/8 via-transparent to-transparent pointer-events-none" />
+        <CardHeader className="relative pb-6 border-b border-accent/10">
+          <CardTitle className="flex items-center gap-2 text-xl">
             <AlertCircle className="w-5 h-5 text-accent" />
             Common Issues & Solutions
           </CardTitle>
         </CardHeader>
-        <CardContent className="relative space-y-4">
+        <CardContent className="relative space-y-4 pt-6">
           <div className="space-y-3">
             {[
               { issue: "Papers not downloading", solution: "Check browser popup blockers, refresh and retry" },
@@ -231,13 +233,18 @@ export default function HelpCenter() {
       </Card>
 
       {/* Still Need Help */}
-      <Card className="mt-8 border-border/50 text-center p-8 bg-gradient-to-r from-primary/5 to-accent/5">
-        <BookOpen className="w-12 h-12 text-primary mx-auto mb-4" />
-        <h3 className="text-xl font-semibold mb-2">Still Need Help?</h3>
-        <p className="text-muted-foreground mb-4">Can't find what you're looking for? Contact our support team.</p>
-        <a href="/contact" className="inline-block">
-          <Button>Contact Us</Button>
-        </a>
+      <Card className="mt-12 border border-primary/20 text-center p-10 bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 shadow-sm overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mx-auto mb-5 shadow-md">
+            <BookOpen className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">Still Need Help?</h3>
+          <p className="text-muted-foreground mb-6">Can't find what you're looking for? Contact our support team.</p>
+          <a href="/contact" className="inline-block">
+            <Button>Contact Us</Button>
+          </a>
+        </div>
       </Card>
     </div>
   );

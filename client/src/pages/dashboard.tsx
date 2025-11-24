@@ -109,96 +109,99 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-gradient-to-br from-background to-muted/10 min-h-screen">
-      <div>
-        <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-          Welcome back, {user?.firstName || "User"}!
-        </h1>
-        <p className="text-muted-foreground">
+    <div className="p-6 lg:p-10 space-y-10 bg-gradient-to-br from-background via-muted/5 to-background min-h-screen">
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="h-1 w-16 bg-gradient-to-r from-primary to-accent rounded-full" />
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent" data-testid="text-page-title">
+            Welcome back, {user?.firstName || "User"}!
+          </h1>
+        </div>
+        <p className="text-lg text-muted-foreground ml-0">
           Here's an overview of your question bank system
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card className="border border-primary/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-transparent pointer-events-none" />
           <CardContent className="p-6 relative">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Total Questions</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 opacity-80">Total Questions</p>
                 {statsLoading ? (
-                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-10 w-24" />
                 ) : (
-                  <p className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent" data-testid="text-total-questions">
+                  <p className="text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent" data-testid="text-total-questions">
                     {stats?.totalQuestions || 0}
                   </p>
                 )}
               </div>
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center flex-shrink-0">
-                <BookOpen className="w-7 h-7 text-primary" />
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/25 to-primary/10 flex items-center justify-center flex-shrink-0 shadow-md">
+                <BookOpen className="w-8 h-8 text-primary/80" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent pointer-events-none" />
+        <Card className="border border-accent/20 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/8 via-transparent to-transparent pointer-events-none" />
           <CardContent className="p-6 relative">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Total Downloads</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 opacity-80">Total Downloads</p>
                 {statsLoading ? (
-                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-10 w-24" />
                 ) : (
-                  <p className="text-4xl font-bold bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent" data-testid="text-total-downloads">
+                  <p className="text-5xl font-bold bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent" data-testid="text-total-downloads">
                     {stats?.totalDownloads || 0}
                   </p>
                 )}
               </div>
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center flex-shrink-0">
-                <Download className="w-7 h-7 text-accent" />
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent/25 to-accent/10 flex items-center justify-center flex-shrink-0 shadow-md">
+                <Download className="w-8 h-8 text-accent/80" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none" />
+        <Card className="border border-purple-200 dark:border-purple-800 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-transparent pointer-events-none" />
           <CardContent className="p-6 relative">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Total Users</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 opacity-80">Total Users</p>
                 {statsLoading ? (
-                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-10 w-24" />
                 ) : (
-                  <p className="text-4xl font-bold text-foreground" data-testid="text-total-users">
+                  <p className="text-5xl font-bold bg-gradient-to-r from-purple-600 to-purple-500 bg-clip-text text-transparent" data-testid="text-total-users">
                     {stats?.totalUsers || 0}
                   </p>
                 )}
               </div>
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center flex-shrink-0">
-                <Users className="w-7 h-7 text-primary" />
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/25 to-purple-500/10 flex items-center justify-center flex-shrink-0 shadow-md">
+                <Users className="w-8 h-8 text-purple-600/80" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-background pointer-events-none" />
+        <Card className="border border-emerald-200 dark:border-emerald-800 hover-elevate transition-smooth overflow-hidden bg-gradient-to-br from-card to-card/95 shadow-sm">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/8 via-transparent to-transparent pointer-events-none" />
           <CardContent className="p-6 relative">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Categories</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 opacity-80">Categories</p>
                 {statsLoading ? (
-                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-10 w-24" />
                 ) : (
-                  <p className="text-4xl font-bold text-foreground" data-testid="text-total-categories">
+                  <p className="text-5xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent" data-testid="text-total-categories">
                     {stats?.totalCategories || 0}
                   </p>
                 )}
               </div>
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center flex-shrink-0">
-                <FolderOpen className="w-7 h-7 text-primary" />
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-emerald-500/10 flex items-center justify-center flex-shrink-0 shadow-md">
+                <FolderOpen className="w-8 h-8 text-emerald-600/80" />
               </div>
             </div>
           </CardContent>
@@ -206,9 +209,9 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border-border/50 hover-elevate transition-smooth">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">Recent Activity</CardTitle>
+        <Card className="border border-border/40 hover-elevate transition-smooth bg-gradient-to-br from-card to-card/95">
+          <CardHeader className="pb-5 border-b border-border/40">
+            <CardTitle className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">Recent Activity</CardTitle>
           </CardHeader>
           <CardContent>
             {activityLoading ? (
@@ -251,9 +254,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 hover-elevate transition-smooth">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">Quick Actions</CardTitle>
+        <Card className="border border-border/40 hover-elevate transition-smooth bg-gradient-to-br from-card to-card/95">
+          <CardHeader className="pb-5 border-b border-border/40">
+            <CardTitle className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">Quick Actions</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
