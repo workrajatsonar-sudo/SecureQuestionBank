@@ -5,29 +5,33 @@ interface TypingMessageProps {
   speed?: number;
 }
 
-export function TypingMessage({ text, speed = 30 }: TypingMessageProps) {
-  const [displayedText, setDisplayedText] = useState("");
+export function TypingMessage({ text, speed = 40 }: TypingMessageProps) {
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    let index = 0;
-    const interval = setInterval(() => {
-      if (index < text.length) {
-        setDisplayedText(text.substring(0, index + 1));
-        index++;
-      } else {
-        clearInterval(interval);
-      }
-    }, speed);
+    // Small delay before animation starts for better UX
+    const timer = setTimeout(() => {
+      setIsVisible(true);
+    }, 100);
 
-    return () => clearInterval(interval);
-  }, [text, speed]);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div>
-      <p className="text-sm whitespace-pre-wrap">{displayedText}</p>
-      {displayedText.length < text.length && (
-        <span className="inline-block w-2 h-4 ml-1 bg-current animate-pulse"></span>
-      )}
+      <p
+        className={`text-sm whitespace-pre-wrap transition-all duration-${speed} ${
+          isVisible
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-1"
+        }`}
+        style={{
+          transitionDuration: `${speed}ms`,
+          animation: isVisible ? `fadeInUp ${speed}ms ease-out` : "none",
+        }}
+      >
+        {text}
+      </p>
     </div>
   );
 }
