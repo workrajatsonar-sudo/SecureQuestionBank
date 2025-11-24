@@ -7,7 +7,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Send, Download, FileText } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Send, Download, FileText, Globe } from "lucide-react";
 
 interface Message {
   id: string;
@@ -23,7 +30,78 @@ interface QuestionPaperWithDetails extends QuestionPaper {
   chapter: Chapter | null;
 }
 
-type ConversationStep = "greeting" | "medium" | "class" | "subject" | "chapter" | "type" | "results";
+type ConversationStep = "language" | "greeting" | "medium" | "class" | "subject" | "type" | "results";
+type Language = "english" | "hindi" | "gujarati";
+
+const translations: Record<Language, Record<string, string>> = {
+  english: {
+    greeting: "Hi! I'm QPGPT 🤖\n\nI can help you find question papers quickly! Let's start with a few questions.\n\nWhat's your preferred language?",
+    selectLanguage: "Select a language:",
+    selectMedium: "What medium do you want?",
+    selectClass: "Which class/standard are you in?",
+    selectSubject: "Which subject do you need?",
+    selectType: "What exam type are you looking for?",
+    searching: "Searching for papers...",
+    found: "Found papers!",
+    noResults: "Sorry! No papers found with those filters. Would you like to try different options?",
+    tryAgain: "Try Again",
+    startOver: "Start Over",
+    download: "Download",
+  },
+  hindi: {
+    greeting: "नमस्ते! मैं QPGPT 🤖 हूँ\n\nमैं आपको प्रश्न पत्र तेजी से खोजने में मदद कर सकता हूँ! आइए कुछ सवालों से शुरू करते हैं।\n\nआपकी पसंदीदा भाषा क्या है?",
+    selectLanguage: "भाषा चुनें:",
+    selectMedium: "आप कौन सा माध्यम चाहते हैं?",
+    selectClass: "आप किस कक्षा में हैं?",
+    selectSubject: "आपको कौन सा विषय चाहिए?",
+    selectType: "आप किस प्रकार की परीक्षा को ढूंढ रहे हैं?",
+    searching: "पत्र खोज रहे हैं...",
+    found: "पत्र मिल गए!",
+    noResults: "माफ कीजिए! उन फिल्टर के साथ कोई पत्र नहीं मिला। क्या आप अलग विकल्प आजमाना चाहते हैं?",
+    tryAgain: "फिर से कोशिश करें",
+    startOver: "शुरू करें",
+    download: "डाउनलोड करें",
+  },
+  gujarati: {
+    greeting: "નમસ્તે! હું QPGPT 🤖 છું\n\nમैં તમને પ્રશ્નપત્ર ઝડપથી શોધવામાં મદદ કરી શકું છું! ચાલો કેટલાક પ્રશ્નોથી શરૂ કરીએ।\n\nતમારી પસંદની ભાષા કઈ છે?",
+    selectLanguage: "ભાષા પસંદ કરો:",
+    selectMedium: "તમે કયો માધ્યમ ચાહો છો?",
+    selectClass: "તમે કઈ ક્લાસમાં છો?",
+    selectSubject: "તમને કયો વિષય જોઈએ છે?",
+    selectType: "તમે કયા પ્રકારનું પરીક્ષણ પત્ર શોધી રહ્યા છો?",
+    searching: "પત્રો શોધી રહ્યા છીએ...",
+    found: "પત્રો મળી ગયા!",
+    noResults: "માફ કરજો! તે ફિલ્ટર્સ સાથે કોઈ પત્ર નથી મળ્યો. શું તમે વિવિધ વિકલ્પો પ્રયાસ કરવા માંગો છો?",
+    tryAgain: "ફરી પ્રયાસ કરો",
+    startOver: "શરૂ કરો",
+    download: "ડાઉનલોડ કરો",
+  },
+};
+
+const examTypes = {
+  english: ["Practice", "Final", "Mid-term", "Quiz", "Unit Test", "Board Paper", "Model Paper", "Worksheet"],
+  hindi: ["प्रैक्टिस", "अंतिम", "मध्य अवधि", "प्रश्नोत्तरी", "यूनिट टेस्ट", "बोर्ड पेपर", "मॉडल पेपर", "वर्कशीट"],
+  gujarati: ["અભ્યાસ", "અંતિમ", "મધ્યવર્તી", "ક્વિઝ", "યુનિટ ટેસ્ટ", "બોર્ડ પેપર", "મોડલ પેપર", "વર્કશીટ"],
+};
+
+const examTypeMap: Record<string, string> = {
+  "प्रैक्टिस": "Practice",
+  "अंतिम": "Final",
+  "मध्य अवधि": "Mid-term",
+  "प्रश्नोत्तरी": "Quiz",
+  "यूनिट टेस्ट": "Unit Test",
+  "बोर्ड पेपर": "Board Paper",
+  "मॉडल पेपर": "Model Paper",
+  "वर्कशीट": "Worksheet",
+  "અભ્યાસ": "Practice",
+  "અંતિમ": "Final",
+  "મધ્યવર્તી": "Mid-term",
+  "ક્વિઝ": "Quiz",
+  "યુનિટ ટેસ્ટ": "Unit Test",
+  "બોર્ડ પેપર": "Board Paper",
+  "મોડલ પેપર": "Model Paper",
+  "વર્કશીટ": "Worksheet",
+};
 
 export default function QPGPT() {
   const { toast } = useToast();
@@ -32,12 +110,12 @@ export default function QPGPT() {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
-  const [currentStep, setCurrentStep] = useState<ConversationStep>("greeting");
+  const [currentStep, setCurrentStep] = useState<ConversationStep>("language");
+  const [language, setLanguage] = useState<Language>("english");
   const [selectedFilters, setSelectedFilters] = useState({
     medium: "",
     class: "",
     subject: "",
-    chapter: "",
     type: "",
   });
 
@@ -56,11 +134,6 @@ export default function QPGPT() {
     enabled: isAuthenticated,
   });
 
-  const { data: chapters } = useQuery<Chapter[]>({
-    queryKey: ["/api/categories/chapters"],
-    enabled: isAuthenticated,
-  });
-
   const { data: searchResults } = useQuery<QuestionPaperWithDetails[]>({
     queryKey: [
       "/api/questions",
@@ -69,7 +142,7 @@ export default function QPGPT() {
         classId: selectedFilters.class || "all",
         subjectId: selectedFilters.subject || "all",
         mediumId: selectedFilters.medium || "all",
-        chapterId: selectedFilters.chapter || "all",
+        chapterId: "all",
         year: "all",
         type: selectedFilters.type || "all",
         sortBy: "newest",
@@ -83,8 +156,6 @@ export default function QPGPT() {
       !!selectedFilters.subject &&
       !!selectedFilters.type,
   });
-
-  const examTypes = ["Practice", "Final", "Mid-term", "Quiz", "Unit Test", "Board Paper", "Model Paper", "Worksheet"];
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -105,100 +176,42 @@ export default function QPGPT() {
 
   // Initialize with greeting
   useEffect(() => {
-    if (messages.length === 0 && currentStep === "greeting") {
+    if (messages.length === 0 && currentStep === "language") {
       const greetingMessage: Message = {
         id: "greeting",
         role: "assistant",
-        content: "Hi! I'm QPGPT 🤖\n\nI can help you find question papers quickly! Let's start with a few questions.\n\nWhat medium do you want?",
+        content: translations.english.greeting,
       };
       setMessages([greetingMessage]);
     }
   }, []);
 
-  const handleSendMessage = async () => {
-    if (!inputValue.trim()) return;
+  const t = translations[language];
 
+  const handleLanguageSelect = (lang: Language) => {
+    const langLabel = { english: "English", hindi: "हिंदी (Hindi)", gujarati: "ગુજરાતી (Gujarati)" }[lang];
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
-      content: inputValue.trim(),
+      content: langLabel,
     };
-
     setMessages((prev) => [...prev, userMessage]);
-    setInputValue("");
-
-    // Process the user input based on current step
-    let nextStep: ConversationStep = currentStep;
-    let assistantResponse = "";
-    const updatedFilters = { ...selectedFilters };
-
-    if (currentStep === "greeting" || currentStep === "medium") {
-      // Find matching medium
-      const matchedMedium = mediums?.find(
-        (m) => m.name.toLowerCase().includes(userMessage.content.toLowerCase())
-      );
-      if (matchedMedium) {
-        updatedFilters.medium = matchedMedium.id;
-        setSelectedFilters(updatedFilters);
-        assistantResponse = `Great! You selected **${matchedMedium.name}**.\n\nNow, which class/standard are you in?`;
-        nextStep = "class";
-      } else {
-        assistantResponse = `I didn't find that medium. Available options are: ${mediums?.map((m) => m.name).join(", ")}.\n\nTry again!`;
-      }
-    } else if (currentStep === "class") {
-      const matchedClass = classes?.find(
-        (c) => c.name.toLowerCase().includes(userMessage.content.toLowerCase())
-      );
-      if (matchedClass) {
-        updatedFilters.class = matchedClass.id;
-        setSelectedFilters(updatedFilters);
-        assistantResponse = `Perfect! You're in **${matchedClass.name}**.\n\nWhich subject do you need?`;
-        nextStep = "subject";
-      } else {
-        assistantResponse = `I didn't find that class. Available options are: ${classes?.map((c) => c.name).join(", ")}.\n\nTry again!`;
-      }
-    } else if (currentStep === "subject") {
-      const matchedSubject = subjects?.find(
-        (s) => s.name.toLowerCase().includes(userMessage.content.toLowerCase())
-      );
-      if (matchedSubject) {
-        updatedFilters.subject = matchedSubject.id;
-        setSelectedFilters(updatedFilters);
-        assistantResponse = `Excellent! **${matchedSubject.name}** it is.\n\nNow, what exam type are you looking for? (e.g., ${examTypes.slice(0, 3).join(", ")}, etc.)`;
-        nextStep = "type";
-      } else {
-        assistantResponse = `I didn't find that subject. Available options are: ${subjects?.map((s) => s.name).join(", ")}.\n\nTry again!`;
-      }
-    } else if (currentStep === "type") {
-      const matchedType = examTypes.find(
-        (t) => t.toLowerCase().includes(userMessage.content.toLowerCase())
-      );
-      if (matchedType) {
-        updatedFilters.type = matchedType;
-        setSelectedFilters(updatedFilters);
-        assistantResponse = `Perfect! Searching for **${matchedType}** papers...\n\nLoading results for you...`;
-        nextStep = "results";
-      } else {
-        assistantResponse = `I didn't recognize that type. Here are the available options:\n${examTypes.join(", ")}\n\nPlease try again!`;
-      }
-    }
-
-    setCurrentStep(nextStep);
+    setLanguage(lang);
 
     const assistantMessage: Message = {
       id: Date.now().toString() + "a",
       role: "assistant",
-      content: assistantResponse,
+      content: `${t.selectMedium}`,
     };
     setMessages((prev) => [...prev, assistantMessage]);
+    setCurrentStep("medium");
   };
 
   const handleQuickSelect = (category: string, value: string, label: string) => {
-    const messageContent = label;
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
-      content: messageContent,
+      content: label,
     };
     setMessages((prev) => [...prev, userMessage]);
 
@@ -208,19 +221,19 @@ export default function QPGPT() {
 
     if (category === "medium") {
       updatedFilters.medium = value;
-      assistantResponse = `Great! You selected **${label}**.\n\nNow, which class/standard are you in?`;
+      assistantResponse = t.selectClass;
       nextStep = "class";
     } else if (category === "class") {
       updatedFilters.class = value;
-      assistantResponse = `Perfect! You're in **${label}**.\n\nWhich subject do you need?`;
+      assistantResponse = t.selectSubject;
       nextStep = "subject";
     } else if (category === "subject") {
       updatedFilters.subject = value;
-      assistantResponse = `Excellent! **${label}** it is.\n\nNow, what exam type are you looking for?`;
+      assistantResponse = t.selectType;
       nextStep = "type";
     } else if (category === "type") {
-      updatedFilters.type = label;
-      assistantResponse = `Perfect! Searching for **${label}** papers...\n\nLoading results for you...`;
+      updatedFilters.type = value;
+      assistantResponse = t.searching;
       nextStep = "results";
     }
 
@@ -251,16 +264,28 @@ export default function QPGPT() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       toast({
-        title: "Download started",
-        description: `${fileName} is downloading...`,
+        title: language === "english" ? "Download started" : language === "hindi" ? "डाउनलोड शुरू" : "ડાઉનલોડ શરૂ થયો",
+        description: language === "english" ? `${fileName} is downloading...` : language === "hindi" ? `${fileName} डाउनलोड हो रहा है...` : `${fileName} ડાઉનલોડ થઈ રહ્યું છે...`,
       });
     } catch (error) {
       toast({
-        title: "Download failed",
-        description: "Could not download the file. Please try again.",
+        title: language === "english" ? "Download failed" : language === "hindi" ? "डाउनलोड विफल" : "ડાઉનલોડ નિષ્ફળ",
+        description: language === "english" ? "Could not download the file. Please try again." : language === "hindi" ? "फाइल डाउनलोड नहीं कर सकी। कृपया फिर से कोशिश करें।" : "ફાઇલ ડાઉનલોડ કરી શકી નહીં. કૃપया ફરી પ્રયાસ કરો.",
         variant: "destructive",
       });
     }
+  };
+
+  const resetChat = () => {
+    setMessages([]);
+    setCurrentStep("language");
+    setSelectedFilters({ medium: "", class: "", subject: "", type: "" });
+    const greetingMessage: Message = {
+      id: "greeting-new",
+      role: "assistant",
+      content: translations[language].greeting,
+    };
+    setMessages([greetingMessage]);
   };
 
   return (
@@ -280,61 +305,113 @@ export default function QPGPT() {
           </div>
         ))}
 
-        {/* Quick selection buttons */}
-        {!searchResults && currentStep !== "results" && currentStep !== "greeting" && (
+        {/* Language Selection */}
+        {currentStep === "language" && (
           <div className="flex justify-start">
             <div className="max-w-md lg:max-w-2xl space-y-2">
-              {currentStep === "medium" &&
-                mediums?.map((m) => (
-                  <Button
-                    key={m.id}
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => handleQuickSelect("medium", m.id, m.name)}
-                    data-testid={`button-select-medium-${m.id}`}
-                  >
-                    {m.name}
-                  </Button>
-                ))}
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => handleLanguageSelect("english")}
+                data-testid="button-select-language-english"
+              >
+                <Globe className="w-4 h-4 mr-2" />
+                English
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => handleLanguageSelect("hindi")}
+                data-testid="button-select-language-hindi"
+              >
+                <Globe className="w-4 h-4 mr-2" />
+                हिंदी (Hindi)
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => handleLanguageSelect("gujarati")}
+                data-testid="button-select-language-gujarati"
+              >
+                <Globe className="w-4 h-4 mr-2" />
+                ગુજરાતી (Gujarati)
+              </Button>
+            </div>
+          </div>
+        )}
 
-              {currentStep === "class" &&
-                classes?.map((c) => (
-                  <Button
-                    key={c.id}
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => handleQuickSelect("class", c.id, c.name)}
-                    data-testid={`button-select-class-${c.id}`}
-                  >
-                    {c.name}
-                  </Button>
-                ))}
+        {/* Quick selection buttons */}
+        {currentStep === "medium" && mediums && (
+          <div className="flex justify-start">
+            <div className="max-w-md lg:max-w-2xl w-full space-y-2">
+              {mediums.map((m) => (
+                <Button
+                  key={m.id}
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => handleQuickSelect("medium", m.id, m.name)}
+                  data-testid={`button-select-medium-${m.id}`}
+                >
+                  {m.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
 
-              {currentStep === "subject" &&
-                subjects?.map((s) => (
-                  <Button
-                    key={s.id}
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => handleQuickSelect("subject", s.id, s.name)}
-                    data-testid={`button-select-subject-${s.id}`}
-                  >
-                    {s.name}
-                  </Button>
-                ))}
+        {currentStep === "class" && classes && (
+          <div className="flex justify-start">
+            <div className="max-w-md lg:max-w-2xl w-full space-y-2">
+              {classes.map((c) => (
+                <Button
+                  key={c.id}
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => handleQuickSelect("class", c.id, c.name)}
+                  data-testid={`button-select-class-${c.id}`}
+                >
+                  {c.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
 
-              {currentStep === "type" &&
-                examTypes.map((t) => (
+        {currentStep === "subject" && subjects && (
+          <div className="flex justify-start">
+            <div className="max-w-md lg:max-w-2xl w-full space-y-2">
+              {subjects.map((s) => (
+                <Button
+                  key={s.id}
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => handleQuickSelect("subject", s.id, s.name)}
+                  data-testid={`button-select-subject-${s.id}`}
+                >
+                  {s.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {currentStep === "type" && (
+          <div className="flex justify-start">
+            <div className="max-w-md lg:max-w-2xl w-full space-y-2">
+              {examTypes[language].map((t) => {
+                const englishType = examTypeMap[t] || t;
+                return (
                   <Button
                     key={t}
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => handleQuickSelect("type", t.toLowerCase(), t)}
+                    onClick={() => handleQuickSelect("type", englishType, t)}
                     data-testid={`button-select-type-${t.toLowerCase()}`}
                   >
                     {t}
                   </Button>
-                ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -344,7 +421,7 @@ export default function QPGPT() {
           <div className="flex justify-start">
             <div className="max-w-md lg:max-w-2xl w-full">
               <div className="bg-muted text-foreground rounded-lg border p-4 rounded-bl-none">
-                <p className="text-sm font-medium mb-3">Found {searchResults.length} paper(s)! 📚</p>
+                <p className="text-sm font-medium mb-3">{t.found} ({searchResults.length})</p>
               </div>
               <div className="space-y-2 mt-3">
                 {searchResults.map((paper) => (
@@ -386,20 +463,10 @@ export default function QPGPT() {
               <Button
                 variant="outline"
                 className="w-full mt-4"
-                onClick={() => {
-                  setMessages([]);
-                  setCurrentStep("greeting");
-                  setSelectedFilters({ medium: "", class: "", subject: "", chapter: "", type: "" });
-                  const greetingMessage: Message = {
-                    id: "greeting-new",
-                    role: "assistant",
-                    content: "Hi! I'm QPGPT 🤖\n\nI can help you find question papers quickly! Let's start with a few questions.\n\nWhat medium do you want?",
-                  };
-                  setMessages([greetingMessage]);
-                }}
+                onClick={resetChat}
                 data-testid="button-start-over"
               >
-                Start Over
+                {t.startOver}
               </Button>
             </div>
           </div>
@@ -408,26 +475,14 @@ export default function QPGPT() {
         {currentStep === "results" && searchResults && searchResults.length === 0 && (
           <div className="flex justify-start">
             <div className="max-w-md lg:max-w-2xl bg-muted text-foreground rounded-lg border p-4 rounded-bl-none">
-              <p className="text-sm">
-                Sorry! No papers found with those filters. Would you like to try different options?
-              </p>
+              <p className="text-sm">{t.noResults}</p>
               <Button
                 variant="outline"
                 className="w-full mt-3"
-                onClick={() => {
-                  setMessages([]);
-                  setCurrentStep("greeting");
-                  setSelectedFilters({ medium: "", class: "", subject: "", chapter: "", type: "" });
-                  const greetingMessage: Message = {
-                    id: "greeting-retry",
-                    role: "assistant",
-                    content: "Hi! I'm QPGPT 🤖\n\nI can help you find question papers quickly! Let's start with a few questions.\n\nWhat medium do you want?",
-                  };
-                  setMessages([greetingMessage]);
-                }}
+                onClick={resetChat}
                 data-testid="button-try-again"
               >
-                Try Again
+                {t.tryAgain}
               </Button>
             </div>
           </div>
@@ -441,30 +496,31 @@ export default function QPGPT() {
         <div className="flex gap-2">
           <Input
             placeholder={
-              currentStep === "greeting"
-                ? "Type a medium (e.g., English, Hindi)..."
+              currentStep === "language"
+                ? "Select a language..."
                 : currentStep === "medium"
-                  ? "Type a medium..."
+                  ? "Or type medium name..."
                   : currentStep === "class"
-                    ? "Type a class..."
+                    ? "Or type class name..."
                     : currentStep === "subject"
-                      ? "Type a subject..."
+                      ? "Or type subject name..."
                       : currentStep === "type"
-                        ? "Type an exam type..."
+                        ? "Or type exam type..."
                         : "Type to search..."
             }
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleSendMessage();
+              if (e.key === "Enter" && currentStep !== "language") {
+                // Handle text input - but we recommend using quick buttons
+                toast({
+                  title: language === "english" ? "Use Quick Buttons" : language === "hindi" ? "त्वरित बटन का उपयोग करें" : "ક્વિક બટનનો ઉપયોગ કરો",
+                  description: language === "english" ? "Please select from the options above for accurate results." : language === "hindi" ? "सटीक परिणामों के लिए ऊपर दिए गए विकल्पों से चुनें।" : "સચોટ પરિણામો માટે ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો.",
+                });
               }
             }}
             data-testid="input-qpgpt-message"
           />
-          <Button onClick={handleSendMessage} size="icon" data-testid="button-send-message">
-            <Send className="w-4 h-4" />
-          </Button>
         </div>
       </div>
     </div>
