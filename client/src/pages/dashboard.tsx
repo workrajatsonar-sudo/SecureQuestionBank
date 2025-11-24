@@ -6,10 +6,7 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookOpen, Download, Users, FolderOpen, FileText, MessageSquare, Sparkles, BarChart3 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import QPGPT from "./qpgpt";
-import Generator from "./generator";
+import { BookOpen, Download, Users, FolderOpen, FileText } from "lucide-react";
 
 interface Stats {
   totalQuestions: number;
@@ -112,50 +109,15 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
-      {/* Refined Tab Navigation */}
-      <div className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="px-6 lg:px-8 pt-4">
-          <Tabs defaultValue="qpgpt" className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-3 mb-4 bg-muted/40" data-testid="tabs-dashboard">
-              <TabsTrigger value="qpgpt" className="flex items-center gap-2 text-sm font-medium transition-smooth" data-testid="tab-qpgpt">
-                <MessageSquare className="w-4 h-4" />
-                <span className="hidden sm:inline">QPGPT</span>
-              </TabsTrigger>
-              <TabsTrigger value="generator" className="flex items-center gap-2 text-sm font-medium transition-smooth" data-testid="tab-generator">
-                <Sparkles className="w-4 h-4" />
-                <span className="hidden sm:inline">Generator</span>
-              </TabsTrigger>
-              <TabsTrigger value="dashboard" className="flex items-center gap-2 text-sm font-medium transition-smooth" data-testid="tab-dashboard">
-                <BarChart3 className="w-4 h-4" />
-                <span className="hidden sm:inline">Dashboard</span>
-              </TabsTrigger>
-            </TabsList>
-
-            {/* QPGPT Tab */}
-            <TabsContent value="qpgpt" className="m-0">
-              <div className="flex-1 overflow-auto">
-                <QPGPT />
-              </div>
-            </TabsContent>
-
-            {/* Generator Tab */}
-            <TabsContent value="generator" className="m-0">
-              <div className="flex-1 overflow-auto">
-                <Generator />
-              </div>
-            </TabsContent>
-
-            {/* Dashboard Stats Tab */}
-            <TabsContent value="dashboard" className="m-0 p-6 lg:p-8 space-y-8">
-              <div>
-                <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-                  Welcome back, {user?.firstName || "User"}!
-                </h1>
-                <p className="text-muted-foreground">
-                  Here's an overview of your question bank system
-                </p>
-              </div>
+    <div className="p-6 lg:p-8 space-y-8 bg-gradient-to-br from-background to-muted/10 min-h-screen">
+      <div>
+        <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
+          Welcome back, {user?.firstName || "User"}!
+        </h1>
+        <p className="text-muted-foreground">
+          Here's an overview of your question bank system
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="border-border/50 hover-elevate transition-smooth overflow-hidden">
@@ -339,10 +301,6 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
-      </div>
-            </TabsContent>
-          </Tabs>
-        </div>
       </div>
     </div>
   );

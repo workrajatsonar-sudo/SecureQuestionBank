@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle, CheckCircle } from "lucide-react";
+import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle, CheckCircle, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -35,6 +35,11 @@ export function AppSidebar() {
       title: "QPGPT",
       url: "/qpgpt",
       icon: MessageCircle,
+    },
+    {
+      title: "Generator",
+      url: "/generator",
+      icon: Sparkles,
     },
     {
       title: "Upload",
