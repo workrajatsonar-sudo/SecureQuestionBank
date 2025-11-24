@@ -17,6 +17,8 @@ import Categories from "@/pages/categories";
 import Users from "@/pages/users";
 import Approvals from "@/pages/approvals";
 import Settings from "@/pages/settings";
+import HelpCenter from "@/pages/help-center";
+import Contact from "@/pages/contact";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -40,6 +42,8 @@ function Router() {
           <Route path="/users" component={Users} />
           <Route path="/approvals" component={Approvals} />
           <Route path="/settings" component={Settings} />
+          <Route path="/help" component={HelpCenter} />
+          <Route path="/contact" component={Contact} />
         </>
       ) : (
         <div className="flex items-center justify-center h-screen">

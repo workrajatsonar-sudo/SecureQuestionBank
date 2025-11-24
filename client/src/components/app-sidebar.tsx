@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle, CheckCircle, Sparkles } from "lucide-react";
+import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle, CheckCircle, Sparkles, HelpCircle, Mail } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -71,6 +71,19 @@ export function AppSidebar() {
     },
   ];
 
+  const supportItems = [
+    {
+      title: "Help Center",
+      url: "/help",
+      icon: HelpCircle,
+    },
+    {
+      title: "Contact Us",
+      url: "/contact",
+      icon: Mail,
+    },
+  ];
+
   return (
     <Sidebar>
       <SidebarContent>
@@ -113,6 +126,24 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         )}
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="px-4">Support</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {supportItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
+                      <item.icon className="w-4 h-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="p-4 border-t">

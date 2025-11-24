@@ -231,11 +231,13 @@ Preferred communication style: Simple, everyday language.
 ## Working Features
 
 ✅ **Question Paper Generator**
-- Generates papers with 6 different question types
+- Generates papers with 6 different question types (MCQ, True/False, Match, Diagram, Brief, One-liner)
 - Selectable difficulty levels (Easy/Medium/Hard)
 - PDF export with proper formatting
 - Copy-to-clipboard for easy sharing
 - Multi-language support (English, Hindi, Gujarati)
+- Admin approval workflow for generated papers
+- **Sidebar Menu Option**: Accessible via "Generator" link in left sidebar (between QPGPT and Upload)
 
 ✅ **Approval Workflow**
 - Users submit generated papers for admin review
@@ -257,3 +259,36 @@ Preferred communication style: Simple, everyday language.
 - Paper approval/rejection with notes
 - Request statistics dashboard
 - Difficulty level tracking
+
+✅ **Help Center** (/help)
+- Comprehensive FAQ section with 12+ questions organized by category:
+  - Generator usage and question formatting
+  - QPGPT assistant guide
+  - Question Bank navigation
+  - Upload instructions
+  - Troubleshooting tips
+- Quick Start guide with 4-step visual cards
+- Category filters (All, Generator, QPGPT, Question Bank, Upload, Troubleshooting)
+- Expandable FAQ items with detailed answers
+- Common issues & solutions section
+- Link to Contact Us from Help Center
+- **Sidebar Menu Option**: Accessible via "Help Center" link in left sidebar (Support section)
+
+✅ **Contact Us** (/contact)
+- Professional contact form (Name, Email, Subject, Message)
+- Contact information cards:
+  - Email: support@questionbank.com
+  - Phone: +91 98765 43210
+  - Office address
+  - Response time indicator (24-48 hours)
+- Form validation and success confirmation
+- Link to Help Center from Contact page
+- **Sidebar Menu Option**: Accessible via "Contact Us" link in left sidebar (Support section)
+
+✅ **Modern UI/UX Refinements**
+- Refined color palette with improved contrast
+- Gradient text on dashboard stat cards
+- Smooth transitions and hover effects
+- Professional card designs with subtle gradients
+- Responsive layout for all screen sizes
+- Dark mode with light mode alternative
