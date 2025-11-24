@@ -485,14 +485,27 @@ export default function QPGPT() {
                   </Card>
                 ))}
               </div>
-              <Button
-                variant="outline"
-                className="w-full mt-4"
-                onClick={resetChat}
-                data-testid="button-start-over"
-              >
-                {t.startOver}
-              </Button>
+              <div className="space-y-2 mt-4">
+                <Button
+                  className="w-full justify-start h-auto py-3"
+                  onClick={() => navigate("/generator")}
+                  data-testid="button-generate-paper"
+                >
+                  <Sparkles className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{t.generate}</p>
+                    <p className="text-xs opacity-90">{t.generatePaper}</p>
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={resetChat}
+                  data-testid="button-start-over"
+                >
+                  {t.startOver}
+                </Button>
+              </div>
             </div>
           </div>
         )}
