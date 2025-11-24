@@ -62,6 +62,7 @@ Preferred communication style: Simple, everyday language.
 6. **questionPapers** - PDF question papers with metadata and category references
 7. **downloads** - Download tracking for analytics
 8. **sessions** - Session storage for authentication
+9. **approvalRequests** - User-generated paper approval workflow (pending→approved/rejected)
 
 **Design Patterns**:
 - UUID primary keys for all entities
@@ -141,3 +142,70 @@ Preferred communication style: Simple, everyday language.
 ### Routing & Navigation
 - **Wouter**: Lightweight client-side router (React)
 - **Express**: Server-side routing and middleware
+
+### Document Generation & PDF Export
+- **jsPDF**: PDF generation from HTML content
+- **html2canvas**: HTML to image conversion for PDF export
+
+## Recent Features Added
+
+### 1. Enhanced Question Paper Generator
+**Location**: `/generator` (accessible from QPGPT when no papers found)
+
+**Features**:
+- **Question Type Selection**: Users select from multiple question formats
+  - MCQ (Multiple Choice)
+  - True/False
+  - Match the Columns
+  - Diagram-based Questions
+  - Brief Answers
+  - One Line Answers
+- **Professional Paper Formatting**: Generates papers with proper structure including:
+  - Paper title, subject, class, date headers
+  - Question types display
+  - Professional formatting with sections and instructions
+- **Multi-Format Export**:
+  - PDF download with proper pagination
+  - Copy to clipboard functionality
+  - Professional styling in both formats
+- **Multi-Language Support**: English, Hindi (हिंदी), Gujarati (ગુજરાતી)
+
+### 2. Approval Request System
+**Admin Approval Page**: `/approvals` (admin-only)
+
+**Workflow**:
+1. User generates a question paper and clicks "Request Admin Approval for Upload"
+2. Request is saved to database with status "pending"
+3. Admin reviews all pending requests on approval page
+4. Admin can approve (→ "approved") or reject (→ "rejected") with optional notes
+5. Users can see their request status (future: notification system)
+
+**Database Schema** (approvalRequests table):
+- `userId`: Reference to user who submitted
+- `paperTitle`, `paperSubject`, `paperClass`: Paper metadata
+- `paperContent`: Full question content
+- `questionTypes`: Comma-separated selected question types
+- `status`: pending | approved | rejected
+- `adminNotes`: Optional feedback from admin
+- `requestedAt`, `reviewedAt`: Timestamps
+- `reviewedBy`: Reference to admin who reviewed
+
+**Admin Features**:
+- View all requests organized by status (Pending/Approved/Rejected)
+- See statistics: pending count, approval count, rejection count
+- Click request card to view full details
+- Add optional admin notes when approving/rejecting
+- Timestamps for audit trail
+
+### 3. QPGPT Improvements
+- **Typing Animation**: Assistant messages type out naturally (letter by letter) for better UX
+- **Generator Integration**: "Generate" button in no-results screen links to `/generator`
+- **Structured User Flow**: Language → Medium → Class → Subject → Type → Results or Generate
+
+## Key Improvements Made
+
+1. **Paper Generation Logic**: Now actually generates papers with selected question types and proper formatting
+2. **Sidebar Navigation**: Added "Approvals" link in admin section for easy access
+3. **Data Flow**: Complete end-to-end workflow from paper generation to admin review
+4. **Type Safety**: Full TypeScript support with Zod validation for all approval request operations
+5. **User Feedback**: Toast notifications for all success/error states
