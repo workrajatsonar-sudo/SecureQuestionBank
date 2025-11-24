@@ -153,26 +153,36 @@ Preferred communication style: Simple, everyday language.
 **Location**: `/generator` (accessible from QPGPT when no papers found)
 
 **Features**:
-- **Question Type Selection**: Users select from multiple question formats
-  - MCQ (Multiple Choice)
-  - True/False
-  - Match the Columns
-  - Diagram-based Questions
-  - Brief Answers
-  - One Line Answers
+- **Structured Question Generation**: AI-powered generation of actual questions based on type
+  - MCQ: 5 questions with 4 options (A, B, C, D) each
+  - True/False: 10 statements with T/F format
+  - Match the Columns: 5 matching pairs with proper structure
+  - Diagram-based: 3 diagram description prompts
+  - Brief Answers: 5 short answer questions (2 marks each)
+  - One Line Answers: 8 one-liner questions (1 mark each)
+  - Automatic mark calculation based on question types
+- **Question Type Selection**: Users select from 6 different formats with marks displayed
 - **Difficulty Level Selection**: Teachers can set paper difficulty
-  - Easy: Basic questions for foundational understanding
-  - Medium: Standard difficulty for regular assessments
-  - Hard: Challenging questions for advanced evaluation
-- **Professional Paper Formatting**: Generates papers with proper structure including:
-  - Paper title, subject, class, difficulty level, date headers
-  - Question types display
-  - Professional formatting with sections and instructions
-  - Difficulty information displayed in the generated paper
+  - Easy: Basic foundational questions with sample Q&A
+  - Medium: Standard difficulty with intermediate content
+  - Hard: Advanced challenging questions with complex concepts
+- **Professional Paper Formatting**: 
+  - Structured sections with proper headers and footers
+  - Total marks calculation
+  - Time allocation (3 hours default)
+  - Question numbering and organization by type
+  - General instructions and specific question format guidelines
+  - Marks distribution breakdown
+- **Modern UI/UX with Gen-X Colors**:
+  - Dark slate background (slate-900/950) with modern gradients
+  - Purple/Pink/Cyan color scheme for visual appeal
+  - Gradient buttons and interactive elements
+  - Modern card design with backdrop blur effects
+  - Responsive layout with smooth animations
 - **Multi-Format Export**:
-  - PDF download with proper pagination
+  - PDF download with professional formatting
   - Copy to clipboard functionality
-  - Professional styling in both formats
+  - Properly formatted papers for printing
 - **Multi-Language Support**: English, Hindi (हिंदी), Gujarati (ગુજરાતી)
 
 ### 2. Approval Request System
