@@ -244,10 +244,13 @@ Preferred communication style: Simple, everyday language.
 - Difficulty level tracked with each paper
 
 ✅ **QPGPT Conversational Assistant**
+- **Smart Time-Based Greetings**: Says "Good morning!", "Good afternoon!", or "Good evening!" depending on the actual time of day
+- **Cognitive Thinking Display**: Shows "⚡ Processing..." messages while thinking through user selections
 - Natural language search for question papers
-- Typing animation for better UX
+- Smooth fade-in animations for better UX
 - Integration with paper generator
-- Multi-language interface
+- Multi-language interface (English, Hindi, Gujarati)
+- Intelligent assistant that appears thoughtful and engaged
 
 ✅ **Admin Management**
 - Role-based access control

@@ -35,9 +35,43 @@ interface QuestionPaperWithDetails extends QuestionPaper {
 type ConversationStep = "language" | "greeting" | "medium" | "class" | "subject" | "type" | "results";
 type Language = "english" | "hindi" | "gujarati";
 
+// Helper function for time-based greetings
+const getTimeBasedGreeting = (language: Language): string => {
+  const hour = new Date().getHours();
+  const timeGreetings = {
+    english: {
+      morning: "Good morning! 🌅\n\nI'm QPGPT 🤖 - your intelligent question paper assistant. Let's start the day by finding perfect papers!\n\nWhat's your preferred language?",
+      afternoon: "Good afternoon! ☀️\n\nI'm QPGPT 🤖 - your intelligent question paper assistant. Let's find the right papers for your studies!\n\nWhat's your preferred language?",
+      evening: "Good evening! 🌙\n\nI'm QPGPT 🤖 - your intelligent question paper assistant. Let's make your study session productive!\n\nWhat's your preferred language?",
+    },
+    hindi: {
+      morning: "सुप्रभात! 🌅\n\nमैं QPGPT 🤖 हूँ - आपका बुद्धिमान प्रश्न पत्र सहायक। दिन शुरू करें सही पत्र खोजकर!\n\nआपकी पसंदीदा भाषा क्या है?",
+      afternoon: "शुभ अपराह्न! ☀️\n\nमैं QPGPT 🤖 हूँ - आपका बुद्धिमान प्रश्न पत्र सहायक। आइए आपकी पढ़ाई के लिए सही पत्र खोजें!\n\nआपकी पसंदीदा भाषा क्या है?",
+      evening: "शुभ संध्या! 🌙\n\nमैं QPGPT 🤖 हूँ - आपका बुद्धिमान प्रश्न पत्र सहायक। अपने अध्ययन को उत्पादक बनाएं!\n\nआपकी पसंदीदा भाषा क्या है?",
+    },
+    gujarati: {
+      morning: "સુપ્રભાત! 🌅\n\nહું QPGPT 🤖 છું - તમારો બુદ્ધિશાળી પ્રશ્નપત્ર સહાયક. દિવસ શરૂ કરો સાચા પત્રો શોધીને!\n\nતમારી પસંદની ભાષા કઈ છે?",
+      afternoon: "શુભ અપરાહ્ન! ☀️\n\nહું QPGPT 🤖 છું - તમારો બુદ્ધિશાળી પ્રશ્નપત્ર સહાયક. ચાલો તમારા અભ્યાસ માટે સાચા પત્રો શોધીએ!\n\nતમારી પસંદની ભાષા કઈ છે?",
+      evening: "શુભ સંધ્યા! 🌙\n\nહું QPGPT 🤖 છું - તમારો બુદ્ધિશાળી પ્રશ્નપત્ર સહાયક. તમારા અધ્યયનને ઉત્પાદક બનાવો!\n\nતમારી પસંદની ભાષા કઈ છે?",
+    },
+  };
+
+  let period = "afternoon";
+  if (hour >= 5 && hour < 12) {
+    period = "morning";
+  } else if (hour >= 17 || hour < 5) {
+    period = "evening";
+  }
+
+  return timeGreetings[language][period as "morning" | "afternoon" | "evening"];
+};
+
 const translations: Record<Language, Record<string, string>> = {
   english: {
     greeting: "Hi! I'm QPGPT 🤖\n\nI can help you find question papers quickly! Let's start with a few questions.\n\nWhat's your preferred language?",
+    thinking: "💭 Let me think about that...",
+    analyzing: "🔍 Analyzing your preferences...",
+    processing: "⚡ Processing your request...",
     selectLanguage: "Select a language:",
     selectMedium: "What medium do you want?",
     selectClass: "Which class/standard are you in?",
@@ -58,6 +92,9 @@ const translations: Record<Language, Record<string, string>> = {
   },
   hindi: {
     greeting: "नमस्ते! मैं QPGPT 🤖 हूँ\n\nमैं आपको प्रश्न पत्र तेजी से खोजने में मदद कर सकता हूँ! आइए कुछ सवालों से शुरू करते हैं।\n\nआपकी पसंदीदा भाषा क्या है?",
+    thinking: "💭 मुझे सोचने दीजिए...",
+    analyzing: "🔍 आपकी पसंद का विश्लेषण कर रहे हैं...",
+    processing: "⚡ आपके अनुरोध को संसाधित कर रहे हैं...",
     selectLanguage: "भाषा चुनें:",
     selectMedium: "आप कौन सा माध्यम चाहते हैं?",
     selectClass: "आप किस कक्षा में हैं?",
@@ -195,13 +232,13 @@ export default function QPGPT() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Initialize with greeting
+  // Initialize with time-based greeting
   useEffect(() => {
     if (messages.length === 0 && currentStep === "language") {
       const greetingMessage: Message = {
         id: "greeting",
         role: "assistant",
-        content: translations.english.greeting,
+        content: getTimeBasedGreeting("english"),
       };
       setMessages([greetingMessage]);
     }
@@ -235,6 +272,14 @@ export default function QPGPT() {
       content: label,
     };
     setMessages((prev) => [...prev, userMessage]);
+
+    // Add "thinking" message for cognitive effect
+    const thinkingMessage: Message = {
+      id: Date.now().toString() + "t",
+      role: "assistant",
+      content: t.processing || "⚡ Processing...",
+    };
+    setMessages((prev) => [...prev, thinkingMessage]);
 
     let nextStep: ConversationStep = currentStep;
     let assistantResponse = "";
@@ -304,7 +349,7 @@ export default function QPGPT() {
     const greetingMessage: Message = {
       id: "greeting-new",
       role: "assistant",
-      content: translations[language].greeting,
+      content: getTimeBasedGreeting(language),
     };
     setMessages([greetingMessage]);
   };
