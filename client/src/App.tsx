@@ -11,6 +11,7 @@ import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import Questions from "@/pages/questions";
 import QPGPT from "@/pages/qpgpt";
+import Generator from "@/pages/generator";
 import Upload from "@/pages/upload";
 import Categories from "@/pages/categories";
 import Users from "@/pages/users";
@@ -32,6 +33,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/questions" component={Questions} />
           <Route path="/qpgpt" component={QPGPT} />
+          <Route path="/generator" component={Generator} />
           <Route path="/upload" component={Upload} />
           <Route path="/categories" component={Categories} />
           <Route path="/users" component={Users} />

@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { TypingMessage } from "@/components/typing-message";
 import {
   Select,
   SelectContent,
@@ -311,7 +312,7 @@ export default function QPGPT() {
   return (
     <div className="h-full flex flex-col bg-gradient-to-br from-background to-muted/20">
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-md lg:max-w-2xl rounded-lg p-4 ${
@@ -320,7 +321,11 @@ export default function QPGPT() {
                   : "bg-muted text-foreground rounded-bl-none border"
               }`}
             >
-              <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              {message.role === "assistant" && index === messages.length - 1 && currentStep !== "language" ? (
+                <TypingMessage text={message.content} speed={20} />
+              ) : (
+                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              )}
             </div>
           </div>
         ))}
@@ -512,14 +517,8 @@ export default function QPGPT() {
                 </Button>
                 
                 <Button
-                  variant="outline"
                   className="w-full justify-start h-auto py-3"
-                  onClick={() => {
-                    toast({
-                      title: language === "english" ? "Coming Soon" : language === "hindi" ? "जल्द आ रहा है" : "આવતા આવતું છે",
-                      description: language === "english" ? "Paper generation with AI is coming soon!" : language === "hindi" ? "AI के साथ पेपर जनरेशन जल्द आ रहा है!" : "AI સાથે પેપર જનરેશન આવતું આવશે!",
-                    });
-                  }}
+                  onClick={() => navigate("/generator")}
                   data-testid="button-generate-paper"
                 >
                   <Sparkles className="w-4 h-4 mr-2 flex-shrink-0" />
