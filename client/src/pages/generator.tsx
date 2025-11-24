@@ -182,31 +182,37 @@ function generateStructuredPaper(
   let questionsSection = "QUESTIONS\n─────────────────────────────────────────────────────────────────────\n\n";
   let questionNumber = 1;
 
+  // Parse user content into lines
+  const userLines = paperContent
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  let lineIndex = 0;
+
   selectedTypes.forEach((typeId) => {
     const option = questionTypeOptions.find((o) => o.id === typeId);
     if (!option) return;
 
-    const diffKey = difficulty as keyof typeof sampleQuestions;
-    const typeKey = typeId as keyof typeof sampleQuestions.easy;
-    const questions = sampleQuestions[diffKey]?.[typeKey] || sampleQuestions.easy[typeKey] || [];
-
     if (typeId === "mcq") {
       questionsSection += `\n► MULTIPLE CHOICE QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n`;
-        questionsSection += `    A) Option 1\n`;
-        questionsSection += `    B) Option 2\n`;
-        questionsSection += `    C) Option 3\n`;
-        questionsSection += `    D) Option 4\n\n`;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+        questionsSection += `    A) ___________________________________________________________\n`;
+        questionsSection += `    B) ___________________________________________________________\n`;
+        questionsSection += `    C) ___________________________________________________________\n`;
+        questionsSection += `    D) ___________________________________________________________\n\n`;
         questionNumber++;
       }
     } else if (typeId === "tf") {
       questionsSection += `\n► TRUE/FALSE QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `State True (T) or False (F) for the following statements:\n\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n`;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
         questionNumber++;
       }
       questionsSection += "\n";
@@ -214,16 +220,18 @@ function generateStructuredPaper(
       questionsSection += `\n► BRIEF ANSWER QUESTIONS (${option.count * 2} marks - 2 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `Answer the following in 30-50 words:\n\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n`;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
         questionsSection += `    Answer: ________________________________________________________________\n\n`;
         questionNumber++;
       }
     } else if (typeId === "oneline") {
       questionsSection += `\n► ONE-LINE ANSWER QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n`;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
         questionsSection += `    Answer: _______________________________________________________________\n\n`;
         questionNumber++;
       }
@@ -231,16 +239,46 @@ function generateStructuredPaper(
       questionsSection += `\n► MATCHING QUESTIONS (${option.count * 2} marks - 2 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `Match the items from Column A with Column B:\n\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n\n`;
-        questionNumber++;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        const line = userLines[lineIndex++];
+        // Parse format "A. Item 1 | 1. Match a" or similar
+        const parts = line.split("|").map((p) => p.trim());
+        
+        if (parts.length === 2) {
+          const colAItems = parts[0].split(";").map((p) => p.trim());
+          const colBItems = parts[1].split(";").map((p) => p.trim());
+          
+          questionsSection += `${questionNumber}.\n`;
+          questionsSection += `Column A                          Column B\n`;
+          questionsSection += `─────────────────────────────────────────────\n`;
+          
+          const maxItems = Math.max(colAItems.length, colBItems.length);
+          for (let j = 0; j < maxItems; j++) {
+            const colA = colAItems[j] || "";
+            const colB = colBItems[j] || "";
+            const padding = " ".repeat(Math.max(0, 30 - colA.length));
+            questionsSection += `${colA}${padding} ${colB}\n`;
+          }
+          questionsSection += `\n`;
+          questionNumber++;
+        } else {
+          // Fallback for simple matching pairs
+          questionsSection += `${questionNumber}. ${line}\n`;
+          questionsSection += `    Answer: _______________________________________________________________\n\n`;
+          questionNumber++;
+        }
       }
     } else if (typeId === "diagram") {
       questionsSection += `\n► DIAGRAM-BASED QUESTIONS (${option.count * 3} marks - 3 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
-      for (let i = 0; i < Math.min(option.count, questions.length); i++) {
-        questionsSection += `${questionNumber}. ${questions[i]}\n`;
-        questionsSection += `    [Space for diagram and answer]\n\n`;
+      
+      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
+        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+        questionsSection += `\n    [Space for diagram and answer]\n`;
+        questionsSection += `    ___________________________________________________________________\n`;
+        questionsSection += `    ___________________________________________________________________\n`;
+        questionsSection += `    ___________________________________________________________________\n\n`;
         questionNumber++;
       }
     }
@@ -287,8 +325,8 @@ export default function QuestionPaperGenerator() {
       class: "Class/Standard",
       classPlaceholder: "e.g., Class 10",
       difficulty: "Difficulty Level",
-      content: "Additional Instructions/Notes",
-      contentPlaceholder: "Add any special instructions (optional)...",
+      content: "Questions/Content",
+      contentPlaceholder: "Paste your questions here. For MCQ/Brief/OneLiners: One per line. For True/False: One per line. For Match: Format as 'A. Item 1 | 1. Match a' (one per line). For Diagram: One description per line.",
       questionTypes: "Select Question Types",
       generateButton: "Generate Paper",
       downloadButton: "Download as PDF",
@@ -313,8 +351,8 @@ export default function QuestionPaperGenerator() {
       class: "कक्षा/मानक",
       classPlaceholder: "उदा., कक्षा 10",
       difficulty: "कठिनाई स्तर",
-      content: "अतिरिक्त निर्देश/नोट्स",
-      contentPlaceholder: "कोई विशेष निर्देश जोड़ें (वैकल्पिक)...",
+      content: "प्रश्न/सामग्री",
+      contentPlaceholder: "अपने प्रश्न यहाँ पेस्ट करें। MCQ/Brief/OneLiners: एक प्रति पंक्ति। True/False: एक प्रति पंक्ति। Match: 'A. Item 1 | 1. Match a' के रूप में (एक प्रति पंक्ति)।",
       questionTypes: "प्रश्न प्रकार चुनें",
       generateButton: "पेपर जेनरेट करें",
       downloadButton: "PDF के रूप में डाउनलोड करें",
@@ -339,8 +377,8 @@ export default function QuestionPaperGenerator() {
       class: "વર્ગ/માનક",
       classPlaceholder: "ઉદા., વર્ગ 10",
       difficulty: "મુશ્કેલીનું સ્તર",
-      content: "વધારાના નિર્દેશો/નોટ્સ",
-      contentPlaceholder: "કોઈ વિશેષ નિર્દેશો ઉમેરો (વૈકલ્પિક)...",
+      content: "પ્રશ્નો/સામગ્રી",
+      contentPlaceholder: "તમારા પ્રશ્નો અહીં પેસ્ટ કરો। MCQ/Brief/OneLiners: એક પ્રતિ લીટી। True/False: એક પ્રતિ લીટી। Match: 'A. Item 1 | 1. Match a' તરીકે (એક પ્રતિ લીટી)।",
       questionTypes: "પ્રશ્ન પ્રકાર પસંદ કરો",
       generateButton: "પેપર જનરેટ કરો",
       downloadButton: "PDF તરીકે ડાઉનલોડ કરો",
