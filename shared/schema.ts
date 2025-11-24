@@ -208,3 +208,38 @@ export const favoritesRelations = relations(favorites, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// Generated paper approval requests table
+export const approvalRequests = pgTable("approval_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  paperTitle: varchar("paper_title", { length: 300 }).notNull(),
+  paperSubject: varchar("paper_subject", { length: 100 }).notNull(),
+  paperClass: varchar("paper_class", { length: 100 }).notNull(),
+  paperContent: text("paper_content").notNull(),
+  questionTypes: varchar("question_types", { length: 500 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("pending"), // pending, approved, rejected
+  adminNotes: text("admin_notes"),
+  requestedAt: timestamp("requested_at").defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+});
+
+export const insertApprovalRequestSchema = createInsertSchema(approvalRequests).omit({
+  id: true,
+  requestedAt: true,
+  reviewedAt: true,
+});
+export type InsertApprovalRequest = z.infer<typeof insertApprovalRequestSchema>;
+export type ApprovalRequest = typeof approvalRequests.$inferSelect;
+
+export const approvalRequestsRelations = relations(approvalRequests, ({ one }) => ({
+  user: one(users, {
+    fields: [approvalRequests.userId],
+    references: [users.id],
+  }),
+  reviewer: one(users, {
+    fields: [approvalRequests.reviewedBy],
+    references: [users.id],
+  }),
+}));

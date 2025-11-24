@@ -6,6 +6,7 @@ import {
   chapters,
   questionPapers,
   downloads,
+  approvalRequests,
   type User,
   type UpsertUser,
   type Class,
@@ -19,6 +20,8 @@ import {
   type QuestionPaper,
   type InsertQuestionPaper,
   type Download,
+  type ApprovalRequest,
+  type InsertApprovalRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, like, desc, sql } from "drizzle-orm";
@@ -85,6 +88,12 @@ export interface IStorage {
   removeFavorite(questionPaperId: string, userId: string): Promise<void>;
   getFavorites(userId: string): Promise<QuestionPaper[]>;
   isFavorited(questionPaperId: string, userId: string): Promise<boolean>;
+
+  // Approval request operations
+  createApprovalRequest(data: InsertApprovalRequest): Promise<ApprovalRequest>;
+  getApprovalRequests(status?: string): Promise<ApprovalRequest[]>;
+  getApprovalRequestById(id: string): Promise<ApprovalRequest | undefined>;
+  updateApprovalRequest(id: string, status: string, adminNotes?: string, reviewedBy?: string): Promise<ApprovalRequest>;
 
   // Stats operations
   getStats(): Promise<{
@@ -398,6 +407,38 @@ export class DatabaseStorage implements IStorage {
     });
 
     return activity.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()).slice(0, 10);
+  }
+
+  // Approval request operations
+  async createApprovalRequest(data: InsertApprovalRequest): Promise<ApprovalRequest> {
+    const [request] = await db.insert(approvalRequests).values(data).returning();
+    return request;
+  }
+
+  async getApprovalRequests(status?: string): Promise<ApprovalRequest[]> {
+    if (status) {
+      return await db.select().from(approvalRequests).where(eq(approvalRequests.status, status)).orderBy(desc(approvalRequests.requestedAt));
+    }
+    return await db.select().from(approvalRequests).orderBy(desc(approvalRequests.requestedAt));
+  }
+
+  async getApprovalRequestById(id: string): Promise<ApprovalRequest | undefined> {
+    const [request] = await db.select().from(approvalRequests).where(eq(approvalRequests.id, id));
+    return request;
+  }
+
+  async updateApprovalRequest(id: string, status: string, adminNotes?: string, reviewedBy?: string): Promise<ApprovalRequest> {
+    const [updated] = await db
+      .update(approvalRequests)
+      .set({
+        status,
+        adminNotes: adminNotes || null,
+        reviewedBy: reviewedBy || null,
+        reviewedAt: new Date(),
+      })
+      .where(eq(approvalRequests.id, id))
+      .returning();
+    return updated;
   }
 }
 

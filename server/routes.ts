@@ -6,7 +6,7 @@ import fs from "fs";
 import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
-import { insertClassSchema, insertSubjectSchema, insertMediumSchema, insertChapterSchema, insertQuestionPaperSchema } from "@shared/schema";
+import { insertClassSchema, insertSubjectSchema, insertMediumSchema, insertChapterSchema, insertQuestionPaperSchema, insertApprovalRequestSchema } from "@shared/schema";
 
 // Admin credentials
 const ADMIN_CREDENTIALS = {
@@ -445,6 +445,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user status:", error);
       res.status(500).json({ message: "Failed to update user status" });
+    }
+  });
+
+  // Approval request routes
+  app.post("/api/approval-requests", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validationResult = insertApprovalRequestSchema.safeParse({
+        ...req.body,
+        userId,
+        status: "pending",
+        reviewedBy: null,
+        adminNotes: null,
+      });
+
+      if (!validationResult.success) {
+        return res.status(400).json({ message: "Invalid request data", errors: validationResult.error });
+      }
+
+      const request = await storage.createApprovalRequest(validationResult.data);
+      res.json(request);
+    } catch (error) {
+      console.error("Error creating approval request:", error);
+      res.status(500).json({ message: "Failed to create approval request" });
+    }
+  });
+
+  app.get("/api/approval-requests", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { status } = req.query;
+      const requests = await storage.getApprovalRequests(status as string);
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching approval requests:", error);
+      res.status(500).json({ message: "Failed to fetch approval requests" });
+    }
+  });
+
+  app.get("/api/approval-requests/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const request = await storage.getApprovalRequestById(req.params.id);
+      if (!request) {
+        return res.status(404).json({ message: "Request not found" });
+      }
+      res.json(request);
+    } catch (error) {
+      console.error("Error fetching approval request:", error);
+      res.status(500).json({ message: "Failed to fetch approval request" });
+    }
+  });
+
+  app.patch("/api/approval-requests/:id", isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { status, adminNotes } = req.body;
+      const userId = req.user.claims.sub;
+
+      if (!status || (status !== "approved" && status !== "rejected" && status !== "pending")) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      const updated = await storage.updateApprovalRequest(req.params.id, status, adminNotes, userId);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating approval request:", error);
+      res.status(500).json({ message: "Failed to update approval request" });
     }
   });
 

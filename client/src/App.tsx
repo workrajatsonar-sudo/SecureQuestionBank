@@ -15,6 +15,7 @@ import Generator from "@/pages/generator";
 import Upload from "@/pages/upload";
 import Categories from "@/pages/categories";
 import Users from "@/pages/users";
+import Approvals from "@/pages/approvals";
 import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
@@ -37,6 +38,7 @@ function Router() {
           <Route path="/upload" component={Upload} />
           <Route path="/categories" component={Categories} />
           <Route path="/users" component={Users} />
+          <Route path="/approvals" component={Approvals} />
           <Route path="/settings" component={Settings} />
         </>
       ) : (

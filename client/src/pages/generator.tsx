@@ -2,30 +2,37 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ArrowLeft, Download, Copy, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowLeft, Download, Copy, FileText, Send } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
+const questionTypeOptions = [
+  { id: "mcq", label: "MCQ (Multiple Choice)" },
+  { id: "tf", label: "True/False" },
+  { id: "match", label: "Match the Columns" },
+  { id: "diagram", label: "Diagram-based Questions" },
+  { id: "brief", label: "Brief Answers" },
+  { id: "oneline", label: "One Line Answers" },
+];
+
 export default function QuestionPaperGenerator() {
   const { toast } = useToast();
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [, navigate] = useLocation();
 
   const [paperTitle, setPaperTitle] = useState("");
   const [paperSubject, setPaperSubject] = useState("");
   const [paperClass, setPaperClass] = useState("");
   const [paperContent, setPaperContent] = useState("");
+  const [selectedQuestionTypes, setSelectedQuestionTypes] = useState<string[]>([]);
   const [language, setLanguage] = useState<"english" | "hindi" | "gujarati">("english");
   const [generatedPaper, setGeneratedPaper] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -53,38 +60,46 @@ export default function QuestionPaperGenerator() {
       class: "Class/Standard",
       classPlaceholder: "e.g., Class 10",
       content: "Paper Content",
-      contentPlaceholder: "Paste your questions here. Format:\nQuestion 1: [Your question]\nQuestion 2: [Your question]\n\nOr any other format you prefer.",
+      contentPlaceholder: "Paste your questions here...",
+      questionTypes: "Select Question Types",
       generateButton: "Generate Paper",
       downloadButton: "Download as PDF",
       copyButton: "Copy Text",
+      requestApprovalButton: "Request Admin Approval for Upload",
       back: "Back to QPGPT",
       generating: "Generating...",
       preview: "Paper Preview",
       copied: "Copied!",
-      fillAllFields: "Please fill all fields",
+      fillAllFields: "Please fill all required fields and select at least one question type",
       downloadSuccess: "Paper downloaded successfully",
       generatingSuccess: "Paper generated successfully",
+      approvalRequested: "Approval request sent to admin",
+      approvalError: "Failed to send approval request",
     },
     hindi: {
       title: "प्रश्न पत्र जेनरेटर",
       paperTitle: "पेपर का शीर्षक",
-      paperTitlePlaceholder: "उदाहरण के लिए, गणित अंतिम परीक्षा 2024",
+      paperTitlePlaceholder: "उदा., गणित अंतिम परीक्षा 2024",
       subject: "विषय",
-      subjectPlaceholder: "उदाहरण के लिए, गणित",
+      subjectPlaceholder: "उदा., गणित",
       class: "कक्षा/मानक",
-      classPlaceholder: "उदाहरण के लिए, कक्षा 10",
+      classPlaceholder: "उदा., कक्षा 10",
       content: "पेपर की सामग्री",
-      contentPlaceholder: "अपने प्रश्न यहाँ पेस्ट करें। प्रारूप:\nप्रश्न 1: [आपका प्रश्न]\nप्रश्न 2: [आपका प्रश्न]\n\nया कोई अन्य प्रारूप आप पसंद करते हैं।",
+      contentPlaceholder: "अपने प्रश्न यहाँ पेस्ट करें...",
+      questionTypes: "प्रश्न प्रकार चुनें",
       generateButton: "पेपर जेनरेट करें",
       downloadButton: "PDF के रूप में डाउनलोड करें",
       copyButton: "पाठ कॉपी करें",
+      requestApprovalButton: "अपलोड के लिए प्रशासक स्वीकृति का अनुरोध करें",
       back: "QPGPT पर वापस जाएं",
       generating: "जेनरेट हो रहा है...",
       preview: "पेपर प्रीव्यू",
       copied: "कॉपी किया गया!",
-      fillAllFields: "कृपया सभी फ़ील्ड भरें",
+      fillAllFields: "कृपया सभी आवश्यक फ़ील्ड भरें और कम से कम एक प्रश्न प्रकार चुनें",
       downloadSuccess: "पेपर सफलतापूर्वक डाउनलोड किया गया",
       generatingSuccess: "पेपर सफलतापूर्वक जेनरेट किया गया",
+      approvalRequested: "प्रशासक को स्वीकृति का अनुरोध भेजा गया",
+      approvalError: "स्वीकृति अनुरोध भेजने में विफल",
     },
     gujarati: {
       title: "પ્રશ્ન પત્ર જનરેટર",
@@ -95,24 +110,47 @@ export default function QuestionPaperGenerator() {
       class: "વર્ગ/માનક",
       classPlaceholder: "ઉદા., વર્ગ 10",
       content: "પેપર સામગ્રી",
-      contentPlaceholder: "તમારા પ્રશ્નો અહીં પેસ્ટ કરો. ફોર્મેટ:\nપ્રશ્ન 1: [તમારો પ્રશ્ન]\nપ્રશ્ન 2: [તમારો પ્રશ્ન]\n\nઅથવા કોઈ અન્ય ફોર્મેટ જو તમે પસંદ કરો છો.",
+      contentPlaceholder: "તમારા પ્રશ્નો અહીં પેસ્ટ કરો...",
+      questionTypes: "પ્રશ્ન પ્રકાર પસંદ કરો",
       generateButton: "પેપર જનરેટ કરો",
       downloadButton: "PDF તરીકે ડાઉનલોડ કરો",
       copyButton: "ટેક્સ્ટ કૉપી કરો",
+      requestApprovalButton: "અપલોડ માટે એડમિન મંજૂરીની વિનંતી કરો",
       back: "QPGPT પર પાછા જાઓ",
       generating: "જનરેટ કરી રહ્યા છીએ...",
       preview: "પેપર પ્રીવ્યુ",
       copied: "કૉપી કર્યું!",
-      fillAllFields: "કૃપયા તમામ ફીલ્ડ ભરો",
-      downloadSuccess: "પેપર સફળતાપૂર્વક ડાઉનલોડ કરવામાં આવ્યો",
-      generatingSuccess: "પેપર સફળતાપૂર્વક જનરેટ કરવામાં આવ્યો",
+      fillAllFields: "કૃપયા તમામ જરૂરી ક્ષેત્રો ભરો અને ઓછામાં ઓછો એક પ્રશ્ન પ્રકાર પસંદ કરો",
+      downloadSuccess: "પેપર સફળતાપૂર્વક ડાઉનલોડ કર્યો",
+      generatingSuccess: "પેપર સફળતાપૂર્વક જનરેટ કર્યો",
+      approvalRequested: "એડમિનને મંજૂરીની વિનંતી મોકલી",
+      approvalError: "મંજૂરીની વિનંતી મોકલવામાં આવી શક્યું નહીં",
     },
   };
 
   const t = translations[language];
 
+  const toggleQuestionType = (typeId: string) => {
+    setSelectedQuestionTypes((prev) =>
+      prev.includes(typeId) ? prev.filter((id) => id !== typeId) : [...prev, typeId]
+    );
+  };
+
+  const getQuestionTypeLabels = (types: string[]) => {
+    return types
+      .map((typeId) => questionTypeOptions.find((opt) => opt.id === typeId)?.label)
+      .filter(Boolean)
+      .join(", ");
+  };
+
   const handleGeneratePaper = () => {
-    if (!paperTitle.trim() || !paperSubject.trim() || !paperClass.trim() || !paperContent.trim()) {
+    if (
+      !paperTitle.trim() ||
+      !paperSubject.trim() ||
+      !paperClass.trim() ||
+      !paperContent.trim() ||
+      selectedQuestionTypes.length === 0
+    ) {
       toast({
         title: "Validation Error",
         description: t.fillAllFields,
@@ -123,29 +161,42 @@ export default function QuestionPaperGenerator() {
 
     setIsGenerating(true);
 
-    // Simulate generation delay
     setTimeout(() => {
+      const typeLabels = getQuestionTypeLabels(selectedQuestionTypes);
+
       const formattedPaper = `
-╔════════════════════════════════════════════════════════╗
-║                 QUESTION PAPER                         ║
-╚════════════════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════════════════╗
+║                        QUESTION PAPER                              ║
+╚════════════════════════════════════════════════════════════════════╝
 
-Title: ${paperTitle}
-Subject: ${paperSubject}
-Class: ${paperClass}
-Date: ${new Date().toLocaleDateString()}
+PAPER DETAILS
+─────────────────────────────────────────────────────────────────────
+Title:           ${paperTitle}
+Subject:         ${paperSubject}
+Class/Standard:  ${paperClass}
+Date:            ${new Date().toLocaleDateString()}
+Question Types:  ${typeLabels}
 
-────────────────────────────────────────────────────────
+═════════════════════════════════════════════════════════════════════
+
+QUESTIONS
+─────────────────────────────────────────────────────────────────────
 
 ${paperContent}
 
-────────────────────────────────────────────────────────
+═════════════════════════════════════════════════════════════════════
 
-Instructions:
-1. Attempt all questions carefully
-2. Write your answers clearly
-3. Show all working for calculations
-4. Time limit: As per examination schedule
+INSTRUCTIONS
+─────────────────────────────────────────────────────────────────────
+
+1. Answer all questions as per the specified format
+2. Show all working for calculations
+3. Write clearly and legibly
+4. Cross out any unwanted answer attempts
+5. Marks distribution should be as indicated
+6. Allocate time according to marks distribution
+
+═════════════════════════════════════════════════════════════════════
       `;
 
       setGeneratedPaper(formattedPaper);
@@ -164,20 +215,12 @@ Instructions:
     try {
       const element = document.createElement("div");
       element.innerHTML = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;">
-          <h1 style="text-align: center;">${paperTitle}</h1>
-          <p style="text-align: center;"><strong>Subject:</strong> ${paperSubject} | <strong>Class:</strong> ${paperClass}</p>
-          <p style="text-align: center;"><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-          <hr />
-          <pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">${paperContent}</pre>
-          <hr />
-          <p><strong>Instructions:</strong></p>
-          <ol>
-            <li>Attempt all questions carefully</li>
-            <li>Write your answers clearly</li>
-            <li>Show all working for calculations</li>
-            <li>Time limit: As per examination schedule</li>
-          </ol>
+        <div style="font-family: 'Courier New', monospace; padding: 20px; line-height: 1.6; background: white;">
+          <h1 style="text-align: center; font-size: 24px; margin-bottom: 20px;">${paperTitle}</h1>
+          <p style="text-align: center; font-size: 14px;"><strong>Subject:</strong> ${paperSubject} | <strong>Class:</strong> ${paperClass}</p>
+          <p style="text-align: center; font-size: 14px;"><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+          <hr style="border: 1px solid #ccc; margin: 20px 0;" />
+          <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 12px;">${generatedPaper.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
         </div>
       `;
 
@@ -232,8 +275,39 @@ Instructions:
     });
   };
 
+  const approvalMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/approval-requests", "POST", {
+        paperTitle,
+        paperSubject,
+        paperClass,
+        paperContent,
+        questionTypes: selectedQuestionTypes.join(","),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: t.approvalRequested,
+      });
+      setPaperTitle("");
+      setPaperSubject("");
+      setPaperClass("");
+      setPaperContent("");
+      setSelectedQuestionTypes([]);
+      setGeneratedPaper(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: t.approvalError,
+        variant: "destructive",
+      });
+    },
+  });
+
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
+    <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       <Button
         variant="ghost"
         onClick={() => navigate("/qpgpt")}
@@ -249,10 +323,10 @@ Instructions:
           <h1 className="text-3xl font-bold mb-2">{t.title}</h1>
           <p className="text-muted-foreground">
             {language === "english"
-              ? "Create professional question papers with your own content"
+              ? "Create professional question papers with structured format and sections"
               : language === "hindi"
-                ? "अपनी सामग्री के साथ पेशेवर प्रश्न पत्र बनाएं"
-                : "તમારી પોતાની સામગ્રી સાથે વ્યાવસાયિક પ્રશ્ન પત્ર બનાવો"}
+                ? "संरचित प्रारूप और वर्गों के साथ पेशेवर प्रश्न पत्र बनाएं"
+                : "સંરચિત ફોર્મેટ અને વિભાગો સાથે વ્યાવસાયિક પ્રશ્ન પત્ર બનાવો"}
           </p>
         </div>
 
@@ -327,6 +401,26 @@ Instructions:
               </div>
             </div>
 
+            {/* Question Types Selection */}
+            <div>
+              <label className="text-sm font-medium mb-3 block">{t.questionTypes}</label>
+              <div className="grid grid-cols-2 gap-3">
+                {questionTypeOptions.map((option) => (
+                  <div key={option.id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={option.id}
+                      checked={selectedQuestionTypes.includes(option.id)}
+                      onCheckedChange={() => toggleQuestionType(option.id)}
+                      data-testid={`checkbox-question-type-${option.id}`}
+                    />
+                    <label htmlFor={option.id} className="text-sm cursor-pointer">
+                      {option.label}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div>
               <label className="text-sm font-medium">{t.content}</label>
               <Textarea
@@ -358,14 +452,13 @@ Instructions:
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="bg-muted p-6 rounded-lg border max-h-96 overflow-y-auto">
-                <pre className="font-mono text-sm whitespace-pre-wrap">{generatedPaper}</pre>
+                <pre className="font-mono text-xs whitespace-pre-wrap">{generatedPaper}</pre>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={handleDownloadPDF}
                   variant="default"
-                  className="flex-1"
                   data-testid="button-download-pdf"
                 >
                   <Download className="w-4 h-4 mr-2" />
@@ -374,11 +467,19 @@ Instructions:
                 <Button
                   onClick={handleCopyText}
                   variant="outline"
-                  className="flex-1"
                   data-testid="button-copy-text"
                 >
                   <Copy className="w-4 h-4 mr-2" />
                   {t.copyButton}
+                </Button>
+                <Button
+                  onClick={() => approvalMutation.mutate()}
+                  disabled={approvalMutation.isPending}
+                  variant="secondary"
+                  data-testid="button-request-approval"
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  {t.requestApprovalButton}
                 </Button>
               </div>
             </CardContent>

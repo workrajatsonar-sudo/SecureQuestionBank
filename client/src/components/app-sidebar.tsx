@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle } from "lucide-react";
+import { Home, FolderOpen, Upload, Settings, Users, LogOut, BookOpen, MessageCircle, CheckCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -44,6 +44,11 @@ export function AppSidebar() {
   ];
 
   const adminItems = [
+    {
+      title: "Approvals",
+      url: "/approvals",
+      icon: CheckCircle,
+    },
     {
       title: "Categories",
       url: "/categories",
