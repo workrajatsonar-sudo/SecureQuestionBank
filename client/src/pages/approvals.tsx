@@ -123,6 +123,9 @@ export default function ApprovalsPage() {
         <p className="text-xs text-muted-foreground">
           Question Types: {request.questionTypes.split(",").join(", ")}
         </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Difficulty: <span className="capitalize font-medium">{request.difficulty}</span>
+        </p>
         <p className="text-xs text-muted-foreground mt-2">
           Requested: {request.requestedAt ? new Date(request.requestedAt).toLocaleDateString() : "N/A"}
         </p>
@@ -231,6 +234,11 @@ export default function ApprovalsPage() {
                       </Badge>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">DIFFICULTY LEVEL</p>
+                  <Badge className="mt-1 capitalize">{selectedRequest.difficulty}</Badge>
                 </div>
 
                 <div>

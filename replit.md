@@ -160,10 +160,15 @@ Preferred communication style: Simple, everyday language.
   - Diagram-based Questions
   - Brief Answers
   - One Line Answers
+- **Difficulty Level Selection**: Teachers can set paper difficulty
+  - Easy: Basic questions for foundational understanding
+  - Medium: Standard difficulty for regular assessments
+  - Hard: Challenging questions for advanced evaluation
 - **Professional Paper Formatting**: Generates papers with proper structure including:
-  - Paper title, subject, class, date headers
+  - Paper title, subject, class, difficulty level, date headers
   - Question types display
   - Professional formatting with sections and instructions
+  - Difficulty information displayed in the generated paper
 - **Multi-Format Export**:
   - PDF download with proper pagination
   - Copy to clipboard functionality
@@ -185,6 +190,7 @@ Preferred communication style: Simple, everyday language.
 - `paperTitle`, `paperSubject`, `paperClass`: Paper metadata
 - `paperContent`: Full question content
 - `questionTypes`: Comma-separated selected question types
+- `difficulty`: Level of difficulty (easy, medium, hard)
 - `status`: pending | approved | rejected
 - `adminNotes`: Optional feedback from admin
 - `requestedAt`, `reviewedAt`: Timestamps
@@ -204,8 +210,37 @@ Preferred communication style: Simple, everyday language.
 
 ## Key Improvements Made
 
-1. **Paper Generation Logic**: Now actually generates papers with selected question types and proper formatting
-2. **Sidebar Navigation**: Added "Approvals" link in admin section for easy access
-3. **Data Flow**: Complete end-to-end workflow from paper generation to admin review
-4. **Type Safety**: Full TypeScript support with Zod validation for all approval request operations
-5. **User Feedback**: Toast notifications for all success/error states
+1. **Paper Generation Logic**: Now actually generates papers with selected question types and difficulty level
+2. **Difficulty Level Support**: Teachers can select Easy/Medium/Hard difficulty when generating papers
+3. **Sidebar Navigation**: Added "Approvals" link in admin section for easy access
+4. **Data Flow**: Complete end-to-end workflow from paper generation to admin review
+5. **Type Safety**: Full TypeScript support with Zod validation for all approval request operations
+6. **User Feedback**: Toast notifications for all success/error states
+7. **Admin Dashboard**: Admins can view difficulty levels in approval requests and track paper quality
+
+## Working Features
+
+✅ **Question Paper Generator**
+- Generates papers with 6 different question types
+- Selectable difficulty levels (Easy/Medium/Hard)
+- PDF export with proper formatting
+- Copy-to-clipboard for easy sharing
+- Multi-language support (English, Hindi, Gujarati)
+
+✅ **Approval Workflow**
+- Users submit generated papers for admin review
+- Admin dashboard shows pending/approved/rejected requests
+- Admin can add feedback notes when reviewing
+- Difficulty level tracked with each paper
+
+✅ **QPGPT Conversational Assistant**
+- Natural language search for question papers
+- Typing animation for better UX
+- Integration with paper generator
+- Multi-language interface
+
+✅ **Admin Management**
+- Role-based access control
+- Paper approval/rejection with notes
+- Request statistics dashboard
+- Difficulty level tracking

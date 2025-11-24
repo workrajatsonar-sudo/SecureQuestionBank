@@ -23,6 +23,12 @@ const questionTypeOptions = [
   { id: "oneline", label: "One Line Answers" },
 ];
 
+const difficultyOptions = [
+  { id: "easy", label: "Easy" },
+  { id: "medium", label: "Medium" },
+  { id: "hard", label: "Hard" },
+];
+
 export default function QuestionPaperGenerator() {
   const { toast } = useToast();
   const { isLoading: authLoading, isAuthenticated, user } = useAuth();
@@ -33,6 +39,7 @@ export default function QuestionPaperGenerator() {
   const [paperClass, setPaperClass] = useState("");
   const [paperContent, setPaperContent] = useState("");
   const [selectedQuestionTypes, setSelectedQuestionTypes] = useState<string[]>([]);
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [language, setLanguage] = useState<"english" | "hindi" | "gujarati">("english");
   const [generatedPaper, setGeneratedPaper] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -59,6 +66,7 @@ export default function QuestionPaperGenerator() {
       subjectPlaceholder: "e.g., Mathematics",
       class: "Class/Standard",
       classPlaceholder: "e.g., Class 10",
+      difficulty: "Difficulty Level",
       content: "Paper Content",
       contentPlaceholder: "Paste your questions here...",
       questionTypes: "Select Question Types",
@@ -84,6 +92,7 @@ export default function QuestionPaperGenerator() {
       subjectPlaceholder: "उदा., गणित",
       class: "कक्षा/मानक",
       classPlaceholder: "उदा., कक्षा 10",
+      difficulty: "कठिनाई स्तर",
       content: "पेपर की सामग्री",
       contentPlaceholder: "अपने प्रश्न यहाँ पेस्ट करें...",
       questionTypes: "प्रश्न प्रकार चुनें",
@@ -109,6 +118,7 @@ export default function QuestionPaperGenerator() {
       subjectPlaceholder: "ઉદા., ગણિત",
       class: "વર્ગ/માનક",
       classPlaceholder: "ઉદા., વર્ગ 10",
+      difficulty: "મુશ્કેલીનું સ્તર",
       content: "પેપર સામગ્રી",
       contentPlaceholder: "તમારા પ્રશ્નો અહીં પેસ્ટ કરો...",
       questionTypes: "પ્રશ્ન પ્રકાર પસંદ કરો",
@@ -143,6 +153,16 @@ export default function QuestionPaperGenerator() {
       .join(", ");
   };
 
+  const getDifficultyLabel = () => {
+    const diffLabel = difficultyOptions.find((d) => d.id === difficulty)?.label;
+    if (language === "hindi") {
+      return difficulty === "easy" ? "आसान" : difficulty === "medium" ? "माध्यम" : "कठिन";
+    } else if (language === "gujarati") {
+      return difficulty === "easy" ? "સરળ" : difficulty === "medium" ? "મધ્યમ" : "મુશ્કેલ";
+    }
+    return diffLabel;
+  };
+
   const handleGeneratePaper = () => {
     if (
       !paperTitle.trim() ||
@@ -163,6 +183,7 @@ export default function QuestionPaperGenerator() {
 
     setTimeout(() => {
       const typeLabels = getQuestionTypeLabels(selectedQuestionTypes);
+      const difficultyLabel = getDifficultyLabel();
 
       const formattedPaper = `
 ╔════════════════════════════════════════════════════════════════════╗
@@ -174,6 +195,7 @@ PAPER DETAILS
 Title:           ${paperTitle}
 Subject:         ${paperSubject}
 Class/Standard:  ${paperClass}
+Difficulty:      ${difficultyLabel}
 Date:            ${new Date().toLocaleDateString()}
 Question Types:  ${typeLabels}
 
@@ -195,6 +217,7 @@ INSTRUCTIONS
 4. Cross out any unwanted answer attempts
 5. Marks distribution should be as indicated
 6. Allocate time according to marks distribution
+7. Difficulty Level: ${difficultyLabel}
 
 ═════════════════════════════════════════════════════════════════════
       `;
@@ -283,6 +306,7 @@ INSTRUCTIONS
         paperClass,
         paperContent,
         questionTypes: selectedQuestionTypes.join(","),
+        difficulty,
       });
     },
     onSuccess: () => {
@@ -295,6 +319,7 @@ INSTRUCTIONS
       setPaperClass("");
       setPaperContent("");
       setSelectedQuestionTypes([]);
+      setDifficulty("medium");
       setGeneratedPaper(null);
     },
     onError: () => {
@@ -398,6 +423,24 @@ INSTRUCTIONS
                   onChange={(e) => setPaperClass(e.target.value)}
                   data-testid="input-paper-class"
                 />
+              </div>
+            </div>
+
+            {/* Difficulty Level Selection */}
+            <div>
+              <label className="text-sm font-medium mb-3 block">{t.difficulty}</label>
+              <div className="flex gap-2">
+                {difficultyOptions.map((option) => (
+                  <Button
+                    key={option.id}
+                    variant={difficulty === option.id ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setDifficulty(option.id as "easy" | "medium" | "hard")}
+                    data-testid={`button-difficulty-${option.id}`}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
               </div>
             </div>
 

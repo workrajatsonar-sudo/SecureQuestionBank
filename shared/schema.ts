@@ -218,6 +218,7 @@ export const approvalRequests = pgTable("approval_requests", {
   paperClass: varchar("paper_class", { length: 100 }).notNull(),
   paperContent: text("paper_content").notNull(),
   questionTypes: varchar("question_types", { length: 500 }).notNull(),
+  difficulty: varchar("difficulty", { length: 20 }).notNull().default("medium"), // easy, medium, hard
   status: varchar("status", { length: 20 }).notNull().default("pending"), // pending, approved, rejected
   adminNotes: text("admin_notes"),
   requestedAt: timestamp("requested_at").defaultNow(),
