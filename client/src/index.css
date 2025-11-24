@@ -36,6 +36,69 @@
   }
 }
 
+/* Button hover scale animation */
+@keyframes buttonHoverScale {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+/* Button hover glow effect */
+@keyframes buttonGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(210, 180, 140, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(210, 180, 140, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(210, 180, 140, 0);
+  }
+}
+
+/* Button shine effect */
+@keyframes buttonShine {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Button bounce effect */
+@keyframes buttonBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Smooth lift effect on hover */
+@keyframes liftUp {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Icon rotate animation */
+@keyframes iconRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 /* REFINED MODERN DESIGN - LIGHT MODE */
 :root {
   --button-outline: rgba(0, 0, 0, 0.08);
@@ -271,5 +334,119 @@
   /* Refined transitions */
   .transition-smooth {
     @apply transition duration-200 ease-out;
+  }
+
+  /* Button animations */
+  .btn-hover-scale {
+    @apply transition duration-300 ease-out;
+  }
+
+  .btn-hover-scale:hover {
+    animation: buttonHoverScale 0.3s ease-out forwards;
+  }
+
+  .btn-hover-glow {
+    @apply transition duration-300 ease-out;
+  }
+
+  .btn-hover-glow:hover {
+    animation: buttonGlow 0.6s ease-out;
+  }
+
+  .btn-hover-lift {
+    @apply transition duration-300 ease-out;
+  }
+
+  .btn-hover-lift:hover {
+    animation: liftUp 0.3s ease-out forwards;
+  }
+
+  .btn-hover-bounce {
+    @apply transition duration-300 ease-out;
+  }
+
+  .btn-hover-bounce:hover {
+    animation: buttonBounce 0.4s ease-out;
+  }
+
+  /* Icon animation on button hover */
+  .btn-icon-rotate:hover svg {
+    animation: iconRotate 0.6s ease-in-out;
+  }
+
+  /* Smooth color transition */
+  button {
+    @apply transition-colors duration-200;
+  }
+
+  /* Primary button hover enhancement */
+  button[class*="bg-primary"]:hover {
+    @apply shadow-lg;
+    filter: brightness(1.1);
+  }
+
+  /* Secondary button hover enhancement */
+  button[class*="bg-secondary"]:hover {
+    @apply shadow-md;
+  }
+
+  /* Outline button hover enhancement */
+  button[variant="outline"]:hover {
+    @apply bg-accent/10;
+  }
+
+  /* Ghost button hover enhancement */
+  button[variant="ghost"]:hover {
+    @apply bg-muted/50;
+  }
+
+  /* Icon button hover effect */
+  button[size="icon"]:hover {
+    @apply scale-110;
+  }
+
+  button[size="icon"] {
+    @apply transition-transform duration-200;
+  }
+
+  /* Quick action cards with hover effect */
+  .quick-action-card {
+    @apply transition-all duration-300;
+  }
+
+  .quick-action-card:hover {
+    @apply scale-105 shadow-lg;
+  }
+
+  /* FAQ card hover effect */
+  .faq-card {
+    @apply transition-all duration-300;
+  }
+
+  .faq-card:hover {
+    @apply shadow-lg;
+  }
+
+  /* Stat card hover with color shift */
+  .stat-card {
+    @apply transition-all duration-300;
+  }
+
+  .stat-card:hover {
+    @apply scale-102 shadow-lg;
+  }
+
+  /* Link hover animation */
+  a {
+    @apply transition-colors duration-200;
+  }
+
+  /* Smooth input focus animation */
+  input, textarea {
+    @apply transition-all duration-200;
+  }
+
+  input:focus, textarea:focus {
+    @apply ring-2 ring-primary/50;
   }
 }
