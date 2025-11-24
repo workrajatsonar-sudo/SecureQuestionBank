@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import type { QuestionPaper, Class, Subject, Medium, Chapter } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Send, Download, FileText, Globe } from "lucide-react";
+import { Send, Download, FileText, Globe, Upload, Sparkles, RotateCcw } from "lucide-react";
 
 interface Message {
   id: string;
@@ -43,7 +44,13 @@ const translations: Record<Language, Record<string, string>> = {
     selectType: "What exam type are you looking for?",
     searching: "Searching for papers...",
     found: "Found papers!",
-    noResults: "Sorry! No papers found with those filters. Would you like to try different options?",
+    noResults: "Sorry! No papers found with those filters.",
+    createPaper: "Create a Paper",
+    generatePaper: "Generate a Paper",
+    retrySearch: "Retry Search",
+    upload: "Upload",
+    generate: "Generate",
+    retry: "Retry",
     tryAgain: "Try Again",
     startOver: "Start Over",
     download: "Download",
@@ -57,7 +64,13 @@ const translations: Record<Language, Record<string, string>> = {
     selectType: "आप किस प्रकार की परीक्षा को ढूंढ रहे हैं?",
     searching: "पत्र खोज रहे हैं...",
     found: "पत्र मिल गए!",
-    noResults: "माफ कीजिए! उन फिल्टर के साथ कोई पत्र नहीं मिला। क्या आप अलग विकल्प आजमाना चाहते हैं?",
+    noResults: "माफ कीजिए! उन फिल्टर के साथ कोई पत्र नहीं मिला।",
+    createPaper: "एक पत्र बनाएं",
+    generatePaper: "पत्र उत्पन्न करें",
+    retrySearch: "खोज दोबारा करें",
+    upload: "अपलोड करें",
+    generate: "उत्पन्न करें",
+    retry: "दोबारा प्रयास करें",
     tryAgain: "फिर से कोशिश करें",
     startOver: "शुरू करें",
     download: "डाउनलोड करें",
@@ -71,7 +84,13 @@ const translations: Record<Language, Record<string, string>> = {
     selectType: "તમે કયા પ્રકારનું પરીક્ષણ પત્ર શોધી રહ્યા છો?",
     searching: "પત્રો શોધી રહ્યા છીએ...",
     found: "પત્રો મળી ગયા!",
-    noResults: "માફ કરજો! તે ફિલ્ટર્સ સાથે કોઈ પત્ર નથી મળ્યો. શું તમે વિવિધ વિકલ્પો પ્રયાસ કરવા માંગો છો?",
+    noResults: "માફ કરજો! તે ફિલ્ટર્સ સાથે કોઈ પત્ર નથી મળ્યો।",
+    createPaper: "એક પત્ર બનાવો",
+    generatePaper: "પત્ર બનાવો",
+    retrySearch: "શોધ ફરી કરો",
+    upload: "અપલોડ કરો",
+    generate: "બનાવો",
+    retry: "ફરી કોશિશ કરો",
     tryAgain: "ફરી પ્રયાસ કરો",
     startOver: "શરૂ કરો",
     download: "ડાઉનલોડ કરો",
@@ -106,6 +125,7 @@ const examTypeMap: Record<string, string> = {
 export default function QPGPT() {
   const { toast } = useToast();
   const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -474,16 +494,54 @@ export default function QPGPT() {
 
         {currentStep === "results" && searchResults && searchResults.length === 0 && (
           <div className="flex justify-start">
-            <div className="max-w-md lg:max-w-2xl bg-muted text-foreground rounded-lg border p-4 rounded-bl-none">
-              <p className="text-sm">{t.noResults}</p>
-              <Button
-                variant="outline"
-                className="w-full mt-3"
-                onClick={resetChat}
-                data-testid="button-try-again"
-              >
-                {t.tryAgain}
-              </Button>
+            <div className="max-w-md lg:max-w-2xl w-full">
+              <div className="bg-muted text-foreground rounded-lg border p-4 rounded-bl-none">
+                <p className="text-sm font-medium mb-4">{t.noResults}</p>
+              </div>
+              <div className="space-y-2 mt-3">
+                <Button
+                  className="w-full justify-start h-auto py-3"
+                  onClick={() => navigate("/upload")}
+                  data-testid="button-create-paper"
+                >
+                  <Upload className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{t.upload}</p>
+                    <p className="text-xs opacity-90">{t.createPaper}</p>
+                  </div>
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-auto py-3"
+                  onClick={() => {
+                    toast({
+                      title: language === "english" ? "Coming Soon" : language === "hindi" ? "जल्द आ रहा है" : "આવતા આવતું છે",
+                      description: language === "english" ? "Paper generation with AI is coming soon!" : language === "hindi" ? "AI के साथ पेपर जनरेशन जल्द आ रहा है!" : "AI સાથે પેપર જનરેશન આવતું આવશે!",
+                    });
+                  }}
+                  data-testid="button-generate-paper"
+                >
+                  <Sparkles className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{t.generate}</p>
+                    <p className="text-xs opacity-90">{t.generatePaper}</p>
+                  </div>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-auto py-3"
+                  onClick={resetChat}
+                  data-testid="button-retry-search"
+                >
+                  <RotateCcw className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{t.retry}</p>
+                    <p className="text-xs opacity-90">{t.retrySearch}</p>
+                  </div>
+                </Button>
+              </div>
             </div>
           </div>
         )}
