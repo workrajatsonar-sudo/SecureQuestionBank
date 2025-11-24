@@ -226,11 +226,16 @@ export const approvalRequests = pgTable("approval_requests", {
   reviewedBy: varchar("reviewed_by").references(() => users.id, { onDelete: "set null" }),
 });
 
-export const insertApprovalRequestSchema = createInsertSchema(approvalRequests).omit({
-  id: true,
-  requestedAt: true,
-  reviewedAt: true,
-});
+export const insertApprovalRequestSchema = createInsertSchema(approvalRequests)
+  .omit({
+    id: true,
+    requestedAt: true,
+    reviewedAt: true,
+  })
+  .extend({
+    adminNotes: z.string().nullable().optional(),
+    reviewedBy: z.string().nullable().optional(),
+  });
 export type InsertApprovalRequest = z.infer<typeof insertApprovalRequestSchema>;
 export type ApprovalRequest = typeof approvalRequests.$inferSelect;
 
