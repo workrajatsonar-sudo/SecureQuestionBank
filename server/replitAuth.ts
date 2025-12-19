@@ -27,6 +27,7 @@ export function getSession() {
     createTableIfMissing: false,
     ttl: sessionTtl,
     tableName: "sessions",
+    disablePruning: true, // Disable automatic pruning to avoid connection issues
   });
   return session({
     secret: process.env.SESSION_SECRET!,
