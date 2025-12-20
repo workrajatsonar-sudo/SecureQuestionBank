@@ -626,16 +626,32 @@ export default function QPGPT() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && currentStep !== "language") {
-                // Handle text input - but we recommend using quick buttons
+              if (e.key === "Enter" && inputValue.trim() && currentStep !== "language") {
                 toast({
                   title: language === "english" ? "Use Quick Buttons" : language === "hindi" ? "त्वरित बटन का उपयोग करें" : "ક્વિક બટનનો ઉપયોગ કરો",
                   description: language === "english" ? "Please select from the options above for accurate results." : language === "hindi" ? "सटीक परिणामों के लिए ऊपर दिए गए विकल्पों से चुनें।" : "સચોટ પરિણામો માટે ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો.",
                 });
+                setInputValue("");
               }
             }}
             data-testid="input-qpgpt-message"
           />
+          <Button
+            size="icon"
+            onClick={() => {
+              if (inputValue.trim() && currentStep !== "language") {
+                toast({
+                  title: language === "english" ? "Use Quick Buttons" : language === "hindi" ? "त्वरित बटन का उपयोग करें" : "ક્વિક બટનનો ઉપયોગ કરો",
+                  description: language === "english" ? "Please select from the options above for accurate results." : language === "hindi" ? "सटीक परिणामों के लिए ऊपर दिए गए विकल्पों से चुनें।" : "સચોટ પરિણામો માટે ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો.",
+                });
+                setInputValue("");
+              }
+            }}
+            data-testid="button-send-message"
+            className="flex-shrink-0"
+          >
+            <Send className="w-4 h-4" />
+          </Button>
         </div>
       </div>
     </div>
