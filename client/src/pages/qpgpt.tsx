@@ -160,6 +160,28 @@ const examTypeMap: Record<string, string> = {
   "વર્કશીટ": "Worksheet",
 };
 
+// Helper function to find matching option from typed input
+const findMatchingOption = (input: string, options: Array<{ id: string; name: string } | string>): { value: string; label: string } | null => {
+  if (!input.trim()) return null;
+  const searchText = input.toLowerCase().trim();
+  
+  for (const option of options) {
+    const optionName = typeof option === "string" ? option : option.name;
+    const optionId = typeof option === "string" ? option : option.id;
+    
+    // Exact match (case-insensitive)
+    if (optionName.toLowerCase() === searchText) {
+      return { value: optionId, label: optionName };
+    }
+    
+    // Partial match
+    if (optionName.toLowerCase().includes(searchText)) {
+      return { value: optionId, label: optionName };
+    }
+  }
+  return null;
+};
+
 export default function QPGPT() {
   const { toast } = useToast();
   const { isLoading: authLoading, isAuthenticated } = useAuth();
@@ -340,6 +362,63 @@ export default function QPGPT() {
         variant: "destructive",
       });
     }
+  };
+
+  const handleTextSubmit = (inputText: string) => {
+    const trimmedInput = inputText.trim();
+    if (!trimmedInput) return;
+
+    let matchedValue = "";
+    let matchedLabel = "";
+    let nextStep: ConversationStep | null = null;
+    let category = "";
+
+    // Try to match input based on current step
+    if (currentStep === "medium" && mediums) {
+      const match = findMatchingOption(trimmedInput, mediums);
+      if (match) {
+        matchedValue = match.value;
+        matchedLabel = match.label;
+        category = "medium";
+        nextStep = "class";
+      }
+    } else if (currentStep === "class" && classes) {
+      const match = findMatchingOption(trimmedInput, classes);
+      if (match) {
+        matchedValue = match.value;
+        matchedLabel = match.label;
+        category = "class";
+        nextStep = "subject";
+      }
+    } else if (currentStep === "subject" && subjects) {
+      const match = findMatchingOption(trimmedInput, subjects);
+      if (match) {
+        matchedValue = match.value;
+        matchedLabel = match.label;
+        category = "subject";
+        nextStep = "type";
+      }
+    } else if (currentStep === "type") {
+      const types = examTypes[language];
+      const match = findMatchingOption(trimmedInput, types);
+      if (match) {
+        matchedValue = examTypeMap[match.label] || match.label;
+        matchedLabel = match.label;
+        category = "type";
+        nextStep = "results";
+      }
+    }
+
+    if (nextStep && category) {
+      handleQuickSelect(category, matchedValue, matchedLabel);
+    } else {
+      toast({
+        title: language === "english" ? "Option not found" : language === "hindi" ? "विकल्प नहीं मिला" : "વિકલ્પ નથી મળ્યો",
+        description: language === "english" ? "Please select from the options above or try a different name." : language === "hindi" ? "कृपया ऊपर दिए गए विकल्पों से चुनें या एक अलग नाम आजमाएं।" : "કૃપया ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો અથવા અલગ નામ સાથે પ્રયાસ કરો.",
+        variant: "destructive",
+      });
+    }
+    setInputValue("");
   };
 
   const resetChat = () => {
@@ -627,11 +706,7 @@ export default function QPGPT() {
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && inputValue.trim() && currentStep !== "language") {
-                toast({
-                  title: language === "english" ? "Use Quick Buttons" : language === "hindi" ? "त्वरित बटन का उपयोग करें" : "ક્વિક બટનનો ઉપયોગ કરો",
-                  description: language === "english" ? "Please select from the options above for accurate results." : language === "hindi" ? "सटीक परिणामों के लिए ऊपर दिए गए विकल्पों से चुनें।" : "સચોટ પરિણામો માટે ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો.",
-                });
-                setInputValue("");
+                handleTextSubmit(inputValue);
               }
             }}
             data-testid="input-qpgpt-message"
@@ -640,11 +715,7 @@ export default function QPGPT() {
             size="icon"
             onClick={() => {
               if (inputValue.trim() && currentStep !== "language") {
-                toast({
-                  title: language === "english" ? "Use Quick Buttons" : language === "hindi" ? "त्वरित बटन का उपयोग करें" : "ક્વિક બટનનો ઉપયોગ કરો",
-                  description: language === "english" ? "Please select from the options above for accurate results." : language === "hindi" ? "सटीक परिणामों के लिए ऊपर दिए गए विकल्पों से चुनें।" : "સચોટ પરિણામો માટે ઉપર આપેલા વિકલ્પોમાંથી પસંદ કરો.",
-                });
-                setInputValue("");
+                handleTextSubmit(inputValue);
               }
             }}
             data-testid="button-send-message"
