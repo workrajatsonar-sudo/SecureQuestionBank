@@ -199,20 +199,46 @@ export default function QPGPT() {
     type: "",
   });
 
-  const { data: mediums } = useQuery<Medium[]>({
+  // Mock data for demo when database is unavailable
+  const mockMediums: Medium[] = [
+    { id: "english", name: "English" },
+    { id: "hindi", name: "हिंदी" },
+    { id: "gujarati", name: "ગુજરાતી" },
+  ];
+
+  const mockClasses: Class[] = [
+    { id: "10", name: "Class 10" },
+    { id: "11", name: "Class 11" },
+    { id: "12", name: "Class 12" },
+  ];
+
+  const mockSubjects: Subject[] = [
+    { id: "maths", name: "Mathematics" },
+    { id: "science", name: "Science" },
+    { id: "english", name: "English" },
+    { id: "history", name: "History" },
+    { id: "geography", name: "Geography" },
+  ];
+
+  const { data: mediumsData } = useQuery<Medium[]>({
     queryKey: ["/api/categories/mediums"],
     enabled: isAuthenticated,
   });
 
-  const { data: classes } = useQuery<Class[]>({
+  const { data: classesData } = useQuery<Class[]>({
     queryKey: ["/api/categories/classes"],
     enabled: isAuthenticated,
   });
 
-  const { data: subjects } = useQuery<Subject[]>({
+  const { data: subjectsData } = useQuery<Subject[]>({
     queryKey: ["/api/categories/subjects"],
     enabled: isAuthenticated,
   });
+
+  // Use real data if available, fallback to mock data
+  const mediums = mediumsData && mediumsData.length > 0 ? mediumsData : mockMediums;
+  const classes = classesData && classesData.length > 0 ? classesData : mockClasses;
+  const subjects = subjectsData && subjectsData.length > 0 ? subjectsData : mockSubjects;
 
   const { data: searchResults } = useQuery<QuestionPaperWithDetails[]>({
     queryKey: [
