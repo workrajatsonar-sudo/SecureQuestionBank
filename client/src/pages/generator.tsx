@@ -7,10 +7,9 @@ import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Download, Copy, Send, Sparkles, Zap, Upload } from "lucide-react";
+import { ArrowLeft, Download, Copy, Send, Sparkles, Zap, Upload, Brain, Wand2 } from "lucide-react";
 import jsPDF from "jspdf";
 
 const questionTypeOptions = [
@@ -131,7 +130,6 @@ export default function QuestionPaperGenerator() {
   const [paperTitle, setPaperTitle] = useState("");
   const [paperSubject, setPaperSubject] = useState("");
   const [paperClass, setPaperClass] = useState("");
-  const [paperContent, setPaperContent] = useState("");
   const [selectedQuestionTypes, setSelectedQuestionTypes] = useState<string[]>([]);
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [language, setLanguage] = useState<"english" | "hindi" | "gujarati">("english");
@@ -152,39 +150,9 @@ export default function QuestionPaperGenerator() {
   }, [isAuthenticated, authLoading, toast]);
 
   const translations = {
-    english: {
-      title: "Question Paper Generator",
-      back: "Back to QPGPT",
-      generate: "Generate Paper",
-      download: "Download PDF",
-      copy: "Copy Text",
-      approve: "Request Approval",
-      filled: "Required fields completed",
-      downloading: "Generating PDF...",
-      success: "Paper generated!",
-    },
-    hindi: {
-      title: "प्रश्न पत्र जेनरेटर",
-      back: "QPGPT पर वापस जाएं",
-      generate: "पेपर जनरेट करें",
-      download: "PDF डाउनलोड करें",
-      copy: "पाठ कॉपी करें",
-      approve: "अनुमोदन का अनुरोध करें",
-      filled: "आवश्यक फ़ील्ड पूरी",
-      downloading: "PDF बना रहे हैं...",
-      success: "पेपर तैयार!",
-    },
-    gujarati: {
-      title: "પ્રશ્ન પત્ર જનરેટર",
-      back: "QPGPT પર પાછા જાઓ",
-      generate: "પેપર જનરેટ કરો",
-      download: "PDF ડાઉનલોડ કરો",
-      copy: "ટેક્સ્ટ કૉપી કરો",
-      approve: "મંજૂરી માટે વિનંતી કરો",
-      filled: "જરૂરી ક્ષેત્ર પૂર્ણ",
-      downloading: "PDF બનાવી રહ્યા છીએ...",
-      success: "પેપર તૈયાર!",
-    },
+    english: { title: "Question Paper Generator", back: "Back", generate: "Generate Paper", download: "Download PDF", copy: "Copy", approve: "Request Approval" },
+    hindi: { title: "प्रश्न पत्र जेनरेटर", back: "वापस", generate: "पेपर जनरेट करें", download: "PDF डाउनलोड", copy: "कॉपी करें", approve: "अनुमोदन का अनुरोध" },
+    gujarati: { title: "પ્રશ્ન પત્ર જનરેટર", back: "પાછા", generate: "પેપર જનરેટ", download: "PDF ડાઉનલોડ", copy: "કૉપી", approve: "મંજૂરી" },
   };
 
   const t = translations[language];
@@ -220,7 +188,7 @@ export default function QuestionPaperGenerator() {
 
     setIsGenerating(true);
     setTimeout(() => {
-      const questionsSection = generateStructuredPaper(selectedQuestionTypes, difficulty, paperContent);
+      const questionsSection = generateStructuredPaper(selectedQuestionTypes, difficulty, "");
       const formattedPaper = `
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                     QUESTION PAPER                                ┃
@@ -241,10 +209,7 @@ Time:               3 Hours
 ${questionsSection}`;
       setGeneratedPaper(formattedPaper);
       setIsGenerating(false);
-      toast({
-        title: "Success!",
-        description: t.success,
-      });
+      toast({ title: "Generated!", description: "Your question paper is ready" });
     }, 500);
   };
 
@@ -276,27 +241,17 @@ ${questionsSection}`;
       });
       
       doc.save(`${paperTitle.replace(/\s+/g, "_")}.pdf`);
-      toast({
-        title: "Downloaded!",
-        description: "Your question paper is ready",
-      });
+      toast({ title: "Downloaded!", description: "PDF saved to your computer" });
     } catch (error) {
       console.error("PDF Error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to generate PDF",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to generate PDF", variant: "destructive" });
     }
   };
 
   const handleCopyText = () => {
     if (!generatedPaper) return;
     navigator.clipboard.writeText(generatedPaper);
-    toast({
-      title: "Copied!",
-      description: "Paper copied to clipboard",
-    });
+    toast({ title: "Copied!", description: "Paper copied to clipboard" });
   };
 
   const approvalMutation = useMutation({
@@ -311,40 +266,39 @@ ${questionsSection}`;
       });
     },
     onSuccess: () => {
-      toast({
-        title: "Sent!",
-        description: "Admin will review your request",
-      });
+      toast({ title: "Sent!", description: "Admin will review your request" });
       setPaperTitle("");
       setPaperSubject("");
       setPaperClass("");
       setGeneratedPaper(null);
     },
     onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to send request",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to send request", variant: "destructive" });
     },
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/10">
-      {/* Header */}
-      <div className="border-b border-border/40 backdrop-blur-sm sticky top-0 z-50">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background">
+      {/* Floating AI Header */}
+      <div className="fixed top-0 left-0 right-0 z-50 border-b border-border/30 bg-background/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/qpgpt")} data-testid="button-back-to-qpgpt" className="gap-2">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/qpgpt")} className="gap-2">
             <ArrowLeft className="w-4 h-4" />
             {t.back}
           </Button>
-          <div className="flex gap-1 bg-muted rounded-lg p-1">
+          <div className="flex gap-1">
             {[
               { code: "english", label: "EN" },
               { code: "hindi", label: "HI" },
               { code: "gujarati", label: "GU" },
             ].map((lang) => (
-              <Button key={lang.code} variant={language === lang.code ? "default" : "ghost"} onClick={() => setLanguage(lang.code as any)} size="sm" className="h-8 w-10 text-xs">
+              <Button
+                key={lang.code}
+                variant={language === lang.code ? "default" : "ghost"}
+                onClick={() => setLanguage(lang.code as any)}
+                size="sm"
+                className="h-8 w-10 text-xs"
+              >
                 {lang.label}
               </Button>
             ))}
@@ -352,128 +306,172 @@ ${questionsSection}`;
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {!generatedPaper ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Form Section */}
-            <div className="lg:col-span-2 space-y-6">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="w-5 h-5 text-accent" />
-                  <h1 className="text-3xl font-bold">{t.title}</h1>
+      <div className="pt-20 pb-12 px-4">
+        <div className="max-w-5xl mx-auto">
+          {!generatedPaper ? (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Main Form - Takes 2 columns */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Hero */}
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 bg-accent/20 rounded-lg">
+                      <Brain className="w-5 h-5 text-accent" />
+                    </div>
+                    <h1 className="text-3xl font-bold">{t.title}</h1>
+                  </div>
+                  <p className="text-muted-foreground">Generate professional question papers instantly with AI-powered formatting</p>
                 </div>
-                <p className="text-muted-foreground text-sm">Create structured question papers instantly with AI-powered formatting</p>
+
+                {/* Input Form */}
+                <Card className="border border-border/50 bg-card/40 backdrop-blur">
+                  <CardContent className="space-y-5 pt-6">
+                    <Input
+                      placeholder="Paper Title"
+                      value={paperTitle}
+                      onChange={(e) => setPaperTitle(e.target.value)}
+                      className="bg-background/60 border-border/40"
+                      data-testid="input-paper-title"
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <Input
+                        placeholder="Subject"
+                        value={paperSubject}
+                        onChange={(e) => setPaperSubject(e.target.value)}
+                        className="bg-background/60 border-border/40"
+                        data-testid="input-paper-subject"
+                      />
+                      <Input
+                        placeholder="Class"
+                        value={paperClass}
+                        onChange={(e) => setPaperClass(e.target.value)}
+                        className="bg-background/60 border-border/40"
+                        data-testid="input-paper-class"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground mb-3 block">DIFFICULTY</label>
+                      <div className="flex gap-2">
+                        {difficultyOptions.map((d) => (
+                          <Button
+                            key={d.id}
+                            variant={difficulty === d.id ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setDifficulty(d.id as any)}
+                            data-testid={`button-difficulty-${d.id}`}
+                          >
+                            {d.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground mb-3 block">QUESTION TYPES</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {questionTypeOptions.map((q) => (
+                          <label
+                            key={q.id}
+                            className="flex items-center gap-2 p-3 rounded-lg border border-border/40 hover:bg-accent/5 cursor-pointer transition"
+                            onClick={() => toggleQuestionType(q.id)}
+                          >
+                            <Checkbox
+                              checked={selectedQuestionTypes.includes(q.id)}
+                              onCheckedChange={() => toggleQuestionType(q.id)}
+                              data-testid={`checkbox-question-type-${q.id}`}
+                            />
+                            <span className="text-sm flex-1">{q.label}</span>
+                            <Badge variant="secondary" className="text-xs">{q.count}</Badge>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={handleGeneratePaper}
+                      disabled={isGenerating}
+                      className="w-full bg-gradient-to-r from-accent to-primary hover:from-accent/90 hover:to-primary/90 text-white font-semibold py-6 gap-2"
+                      data-testid="button-generate-paper"
+                    >
+                      <Wand2 className="w-5 h-5" />
+                      {isGenerating ? "Generating..." : t.generate}
+                    </Button>
+                  </CardContent>
+                </Card>
               </div>
 
-              <Card className="bg-card/60 border border-border/50 backdrop-blur">
-                <CardContent className="space-y-6 pt-6">
-                  <Input placeholder="Paper Title" value={paperTitle} onChange={(e) => setPaperTitle(e.target.value)} data-testid="input-paper-title" className="bg-background/50 border-border/30" />
-                  <div className="grid grid-cols-2 gap-4">
-                    <Input placeholder="Subject" value={paperSubject} onChange={(e) => setPaperSubject(e.target.value)} data-testid="input-paper-subject" className="bg-background/50 border-border/30" />
-                    <Input placeholder="Class/Std" value={paperClass} onChange={(e) => setPaperClass(e.target.value)} data-testid="input-paper-class" className="bg-background/50 border-border/30" />
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase">Difficulty</p>
-                    <div className="flex gap-2">
-                      {difficultyOptions.map((d) => (
-                        <Button key={d.id} variant={difficulty === d.id ? "default" : "outline"} size="sm" onClick={() => setDifficulty(d.id as any)} data-testid={`button-difficulty-${d.id}`}>
-                          {d.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase">Question Types</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {questionTypeOptions.map((q) => (
-                        <div key={q.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-accent/10 transition cursor-pointer" onClick={() => toggleQuestionType(q.id)}>
-                          <Checkbox checked={selectedQuestionTypes.includes(q.id)} onCheckedChange={() => toggleQuestionType(q.id)} data-testid={`checkbox-question-type-${q.id}`} />
-                          <span className="text-sm">{q.label}</span>
-                          <Badge variant="secondary" className="ml-auto text-xs">{q.count}</Badge>
+              {/* Sidebar Stats */}
+              <div>
+                <Card className="sticky top-24 border border-border/50 bg-card/40 backdrop-blur">
+                  <CardContent className="pt-6">
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground font-semibold mb-1">TOTAL MARKS</p>
+                        <p className="text-3xl font-bold text-accent">{getTotalMarks()}</p>
+                      </div>
+                      <div className="h-px bg-border/30"></div>
+                      <div className="space-y-3">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Questions</span>
+                          <span className="font-semibold">{selectedQuestionTypes.length}</span>
                         </div>
-                      ))}
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Duration</span>
+                          <span className="font-semibold">3 Hours</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-
-                  <Textarea placeholder="Additional notes (optional)" value={paperContent} onChange={(e) => setPaperContent(e.target.value)} data-testid="textarea-paper-content" className="min-h-24 bg-background/50 border-border/30" />
-
-                  <Button onClick={handleGeneratePaper} disabled={isGenerating} className="w-full gap-2 bg-gradient-to-r from-accent to-primary hover:from-accent/90 hover:to-primary/90 text-white font-semibold py-6" data-testid="button-generate-paper">
-                    <Sparkles className="w-5 h-5" />
-                    {isGenerating ? "Generating..." : t.generate}
-                  </Button>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
+          ) : (
+            /* Preview */
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-accent/20 rounded-lg">
+                  <Sparkles className="w-5 h-5 text-accent" />
+                </div>
+                <h2 className="text-2xl font-bold">Paper Preview</h2>
+              </div>
 
-            {/* Info Panel */}
-            <div className="space-y-4">
-              <Card className="bg-card/60 border border-border/50 backdrop-blur">
+              <Card className="border border-border/50 bg-card/40 backdrop-blur">
                 <CardContent className="pt-6">
-                  <h3 className="font-semibold mb-4 flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-accent" />
-                    Paper Stats
-                  </h3>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total Marks</span>
-                      <span className="font-semibold">{getTotalMarks()}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Questions</span>
-                      <span className="font-semibold">{selectedQuestionTypes.length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Duration</span>
-                      <span className="font-semibold">3 Hours</span>
-                    </div>
+                  <div className="bg-background/80 p-6 rounded-lg max-h-96 overflow-y-auto border border-border/30">
+                    <pre className="font-mono text-xs whitespace-pre-wrap text-foreground leading-relaxed">{generatedPaper}</pre>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 mt-6">
+                    <Button onClick={handleDownloadPDF} className="gap-2" data-testid="button-download-pdf">
+                      <Download className="w-4 h-4" />
+                      {t.download}
+                    </Button>
+                    <Button onClick={handleCopyText} variant="outline" className="gap-2" data-testid="button-copy-text">
+                      <Copy className="w-4 h-4" />
+                      {t.copy}
+                    </Button>
+                    {user?.role === "admin" ? (
+                      <Button onClick={() => { toast({ title: "Uploaded", description: "Paper added to bank" }); setGeneratedPaper(null); }} className="gap-2 bg-green-600 hover:bg-green-700 text-white" data-testid="button-upload-bank">
+                        <Upload className="w-4 h-4" />
+                        Upload to Bank
+                      </Button>
+                    ) : (
+                      <Button onClick={() => approvalMutation.mutate()} disabled={approvalMutation.isPending} className="gap-2" data-testid="button-request-approval">
+                        <Send className="w-4 h-4" />
+                        {t.approve}
+                      </Button>
+                    )}
+                    <Button onClick={() => setGeneratedPaper(null)} variant="ghost">
+                      New Paper
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
             </div>
-          </div>
-        ) : (
-          <div className="max-w-4xl space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold mb-2">Paper Preview</h2>
-              <p className="text-muted-foreground text-sm">Review your generated question paper</p>
-            </div>
-
-            <Card className="bg-card/60 border border-border/50 backdrop-blur">
-              <CardContent className="pt-6">
-                <div className="bg-background/50 p-6 rounded-lg max-h-[500px] overflow-y-auto border border-border/30">
-                  <pre className="font-mono text-xs whitespace-pre-wrap text-foreground leading-relaxed">{generatedPaper}</pre>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-6">
-                  <Button onClick={handleDownloadPDF} className="gap-2" data-testid="button-download-pdf">
-                    <Download className="w-4 h-4" />
-                    {t.download}
-                  </Button>
-                  <Button onClick={handleCopyText} variant="outline" className="gap-2" data-testid="button-copy-text">
-                    <Copy className="w-4 h-4" />
-                    {t.copy}
-                  </Button>
-                  {user?.role === "admin" ? (
-                    <Button onClick={() => { toast({ title: "Uploaded", description: "Paper added to question bank" }); setGeneratedPaper(null); }} className="gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white" data-testid="button-upload-bank">
-                      <Upload className="w-4 h-4" />
-                      Upload to Bank
-                    </Button>
-                  ) : (
-                    <Button onClick={() => approvalMutation.mutate()} disabled={approvalMutation.isPending} className="gap-2" data-testid="button-request-approval">
-                      <Send className="w-4 h-4" />
-                      {t.approve}
-                    </Button>
-                  )}
-                  <Button onClick={() => setGeneratedPaper(null)} variant="ghost" className="gap-2">
-                    Create New
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

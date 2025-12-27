@@ -141,9 +141,9 @@ export default function Categories() {
     mutationFn: async (data: any) => {
       const plural = getCategoryPlural(activeTab);
       if (editingItem) {
-        return await apiRequest("PATCH", `/api/categories/${plural}/${editingItem.id}`, data);
+        return await apiRequest(`/api/categories/${plural}/${editingItem.id}`, "PATCH", data);
       }
-      return await apiRequest("POST", `/api/categories/${plural}`, data);
+      return await apiRequest(`/api/categories/${plural}`, "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -175,7 +175,7 @@ export default function Categories() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/categories/${getCategoryPlural(activeTab)}/${id}`, {});
+      return await apiRequest(`/api/categories/${getCategoryPlural(activeTab)}/${id}`, "DELETE", {});
     },
     onSuccess: () => {
       toast({ title: "Success", description: "Category deleted successfully" });
