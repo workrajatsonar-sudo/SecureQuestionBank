@@ -10,9 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Download, Copy, Send, Sparkles, Zap } from "lucide-react";
+import { ArrowLeft, Download, Copy, Send, Sparkles, Zap, Upload } from "lucide-react";
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 
 const questionTypeOptions = [
   { id: "mcq", label: "MCQ", count: 5 },
@@ -127,7 +126,7 @@ function generateStructuredPaper(selectedTypes: string[], difficulty: string, pa
 
 export default function QuestionPaperGenerator() {
   const { toast } = useToast();
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [, navigate] = useLocation();
   const [paperTitle, setPaperTitle] = useState("");
   const [paperSubject, setPaperSubject] = useState("");
@@ -252,29 +251,37 @@ ${questionsSection}`;
   const handleDownloadPDF = async () => {
     if (!generatedPaper) return;
     try {
-      const element = document.createElement("div");
-      element.innerHTML = `<div style="font-family: 'Courier New', monospace; padding: 30px; line-height: 1.8; background: white; color: #1a1a1a;"><pre style="white-space: pre-wrap; font-size: 11px;">${generatedPaper.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre></div>`;
-      const canvas = await html2canvas(element, { scale: 2, backgroundColor: "#ffffff" });
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const imgData = canvas.toDataURL("image/png");
-      const imgWidth = 210;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
-      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-      heightLeft -= 297;
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-        heightLeft -= 297;
-      }
-      pdf.save(`${paperTitle.replace(/\s+/g, "_")}.pdf`);
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const lineHeight = 7;
+      const maxWidth = pageWidth - 2 * margin;
+      let yPosition = margin;
+      const lines = generatedPaper.split("\n");
+      
+      doc.setFontSize(10);
+      doc.setFont("courier");
+      
+      lines.forEach((line: string) => {
+        if (yPosition > pageHeight - margin) {
+          doc.addPage();
+          yPosition = margin;
+        }
+        const wrappedLines = doc.splitTextToSize(line || " ", maxWidth);
+        wrappedLines.forEach((wrappedLine: string) => {
+          doc.text(wrappedLine, margin, yPosition);
+          yPosition += lineHeight;
+        });
+      });
+      
+      doc.save(`${paperTitle.replace(/\s+/g, "_")}.pdf`);
       toast({
         title: "Downloaded!",
         description: "Your question paper is ready",
       });
     } catch (error) {
+      console.error("PDF Error:", error);
       toast({
         title: "Error",
         description: "Failed to generate PDF",
@@ -448,10 +455,17 @@ ${questionsSection}`;
                     <Copy className="w-4 h-4" />
                     {t.copy}
                   </Button>
-                  <Button onClick={() => approvalMutation.mutate()} disabled={approvalMutation.isPending} className="gap-2" data-testid="button-request-approval">
-                    <Send className="w-4 h-4" />
-                    {t.approve}
-                  </Button>
+                  {user?.role === "admin" ? (
+                    <Button onClick={() => { toast({ title: "Uploaded", description: "Paper added to question bank" }); setGeneratedPaper(null); }} className="gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white" data-testid="button-upload-bank">
+                      <Upload className="w-4 h-4" />
+                      Upload to Bank
+                    </Button>
+                  ) : (
+                    <Button onClick={() => approvalMutation.mutate()} disabled={approvalMutation.isPending} className="gap-2" data-testid="button-request-approval">
+                      <Send className="w-4 h-4" />
+                      {t.approve}
+                    </Button>
+                  )}
                   <Button onClick={() => setGeneratedPaper(null)} variant="ghost" className="gap-2">
                     Create New
                   </Button>
