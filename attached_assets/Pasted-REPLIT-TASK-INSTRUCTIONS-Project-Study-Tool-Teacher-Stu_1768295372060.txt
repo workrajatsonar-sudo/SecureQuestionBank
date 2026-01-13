@@ -1,0 +1,212 @@
+REPLIT TASK INSTRUCTIONS
+
+Project: Study Tool (Teacher & Student Platform)
+
+1. AUTHENTICATION (DO NOT USE REPLIT AUTH)
+Task
+
+Remove / disable Replit Auth completely
+
+Create a custom authentication system
+
+Requirements
+
+Separate Login Page
+
+Separate Sign-Up Page
+
+Authentication must be based on:
+
+Email ID
+
+Password
+
+Login Form Fields
+
+Role (Student / Teacher)
+
+Email ID
+
+Password
+
+Remember Me (optional)
+
+Login Button
+
+Forgot Password (link)
+
+Sign-Up Form Fields
+
+Common (Both Roles)
+
+Role (Student / Teacher)
+
+Full Name
+
+Email ID
+
+Password
+
+Confirm Password
+
+Student Additional Fields
+
+Grade / Class
+
+School / Institute Name
+
+Subjects of Interest
+
+Teacher Additional Fields
+
+Qualification
+
+Subjects Taught
+
+Years of Experience
+
+Institution / School Name
+
+2. FORGOT PASSWORD WITH OTP (EMAIL)
+Flow to Implement
+
+User clicks Forgot Password
+
+OTP is sent to registered email
+
+User verifies OTP
+
+User resets password
+
+Forms Required
+
+Request OTP
+
+Email ID
+
+Send OTP Button
+
+Verify OTP
+
+OTP Input Field
+
+Verify OTP Button
+
+Reset Password
+
+New Password
+
+Confirm New Password
+
+Reset Password Button
+
+3. QUESTION PAPER GENERATION – FIX ISSUES
+Current Problems
+
+Generated questions are not accurate
+
+Selected criteria are not respected
+
+Tasks
+
+Ensure question generation strictly follows:
+
+Selected category
+
+Selected difficulty
+
+Selected class / subject
+
+Validate input selections before generation
+
+Prevent mismatched or random questions
+
+4. APPROVAL REQUEST FAILURE – FIX
+Current Issue
+
+After generating question paper
+
+Clicking Request Approval
+
+Error shown: Failed to send request
+
+Tasks
+
+Fix approval request API / logic
+
+Ensure request is:
+
+Properly created
+
+Successfully sent
+
+Status updated correctly
+
+Show success or failure message clearly
+
+5. ADMIN PANEL – CATEGORY MANAGEMENT FIX
+Current Issue
+
+Admin cannot create:
+
+Classes
+
+Categories
+
+Tasks
+
+Fix category management functionality
+
+Ensure admin can:
+
+Add class
+
+Add category
+
+Save and view created data
+
+Validate admin permissions
+
+6. DASHBOARD DATA NOT UPDATING – FIX
+Current Issue
+
+Dashboard does not reflect correct values:
+
+Total Questions
+
+Total Downloads
+
+Total Users
+
+Total Categories
+
+Tasks
+
+Fix data fetching logic
+
+Ensure dashboard shows real-time and accurate counts
+
+Sync dashboard with actual database records
+
+7. ROLE-BASED REDIRECTION
+After Login
+
+Student → Student Dashboard
+
+Teacher → Teacher Dashboard
+
+Admin → Admin Dashboard
+
+8. FINAL CHECKS
+
+No Replit Auth anywhere
+
+Email + Password auth only
+
+OTP email flow working
+
+Admin features fully functional
+
+Dashboard metrics accurate
+
+No broken flows or dead buttons
