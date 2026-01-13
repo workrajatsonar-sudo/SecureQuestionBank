@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, Download, Copy, Send, Sparkles, Zap, Upload, Brain, Wand2 } from "lucide-react";
@@ -57,17 +58,24 @@ const sampleQuestions: Record<string, Record<string, string[]>> = {
 function generateStructuredPaper(selectedTypes: string[], difficulty: string, paperContent: string): string {
   let questionsSection = "QUESTIONS\n─────────────────────────────────────────────────────────────────────\n\n";
   let questionNumber = 1;
-  const userLines = paperContent.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
-  let lineIndex = 0;
+  
+  const userLines = paperContent.split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 5); // Filter out very short lines
 
   selectedTypes.forEach((typeId) => {
     const option = questionTypeOptions.find((o) => o.id === typeId);
     if (!option) return;
+
+    const useUserContent = userLines.length >= option.count;
+    const fallbackQuestions = sampleQuestions[difficulty]?.[typeId] || [];
+
     if (typeId === "mcq") {
       questionsSection += `\n► MULTIPLE CHOICE QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample MCQ Question");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionsSection += `    A) ___________________________________________________________\n`;
         questionsSection += `    B) ___________________________________________________________\n`;
         questionsSection += `    C) ___________________________________________________________\n`;
@@ -78,8 +86,9 @@ function generateStructuredPaper(selectedTypes: string[], difficulty: string, pa
       questionsSection += `\n► TRUE/FALSE QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `State True (T) or False (F) for the following statements:\n\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample T/F Statement");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionNumber++;
       }
       questionsSection += "\n";
@@ -87,16 +96,18 @@ function generateStructuredPaper(selectedTypes: string[], difficulty: string, pa
       questionsSection += `\n► BRIEF ANSWER QUESTIONS (${option.count * 2} marks - 2 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `Answer the following in 30-50 words:\n\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample Brief Question");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionsSection += `    Answer: ________________________________________________________________\n\n`;
         questionNumber++;
       }
     } else if (typeId === "oneline") {
       questionsSection += `\n► ONE-LINE ANSWER QUESTIONS (${option.count} marks - 1 mark each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample One-line Question");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionsSection += `    Answer: _______________________________________________________________\n\n`;
         questionNumber++;
       }
@@ -104,15 +115,17 @@ function generateStructuredPaper(selectedTypes: string[], difficulty: string, pa
       questionsSection += `\n► MATCHING QUESTIONS (${option.count * 2} marks - 2 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
       questionsSection += `Match the items from Column A with Column B:\n\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample Matching Pair");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionNumber++;
       }
     } else if (typeId === "diagram") {
       questionsSection += `\n► DIAGRAM-BASED QUESTIONS (${option.count * 3} marks - 3 marks each)\n`;
       questionsSection += `${"─".repeat(60)}\n`;
-      for (let i = 0; i < option.count && lineIndex < userLines.length; i++) {
-        questionsSection += `${questionNumber}. ${userLines[lineIndex++]}\n`;
+      for (let i = 0; i < option.count; i++) {
+        const questionText = useUserContent ? userLines[i % userLines.length] : (fallbackQuestions[i % fallbackQuestions.length] || "Sample Diagram Question");
+        questionsSection += `${questionNumber}. ${questionText}\n`;
         questionsSection += `\n    [Space for diagram and answer]\n`;
         questionsSection += `    ___________________________________________________________________\n`;
         questionsSection += `    ___________________________________________________________________\n\n`;
@@ -130,6 +143,7 @@ export default function QuestionPaperGenerator() {
   const [paperTitle, setPaperTitle] = useState("");
   const [paperSubject, setPaperSubject] = useState("");
   const [paperClass, setPaperClass] = useState("");
+  const [paperContent, setPaperContent] = useState("");
   const [selectedQuestionTypes, setSelectedQuestionTypes] = useState<string[]>([]);
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [language, setLanguage] = useState<"english" | "hindi" | "gujarati">("english");
@@ -188,7 +202,7 @@ export default function QuestionPaperGenerator() {
 
     setIsGenerating(true);
     setTimeout(() => {
-      const questionsSection = generateStructuredPaper(selectedQuestionTypes, difficulty, "");
+      const questionsSection = generateStructuredPaper(selectedQuestionTypes, difficulty, paperContent);
       const formattedPaper = `
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                     QUESTION PAPER                                ┃
@@ -349,6 +363,20 @@ ${questionsSection}`;
                         className="bg-background/60 border-border/40"
                         data-testid="input-paper-class"
                       />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground mb-3 block">STUDY MATERIAL / CONTENT</label>
+                      <Textarea
+                        placeholder="Paste your notes, text, or questions here. The AI will use this content to generate your paper."
+                        value={paperContent}
+                        onChange={(e) => setPaperContent(e.target.value)}
+                        className="bg-background/60 border-border/40 min-h-[150px] resize-y"
+                        data-testid="textarea-paper-content"
+                      />
+                      <p className="text-[10px] text-muted-foreground mt-2 italic">
+                        * Note: If left empty, generic questions for the selected difficulty will be used.
+                      </p>
                     </div>
 
                     <div>
